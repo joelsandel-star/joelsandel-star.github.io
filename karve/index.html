@@ -1239,6 +1239,10 @@ window.KARVE_APP = true;
     return call('getData', S.token).then(function (d) { S.data = d; keepData(d); render(); });
   }
   function show(v) {
+    var was = S.view;
+    // 26.12 – Yoel: the phone's back button goes to the previous page, never out of the app
+    if (was === 'viewHome' && v !== 'viewHome') navPush('view');
+    if (was && was !== 'viewHome' && v === 'viewHome') { if (NAV.popHome) NAV.popHome = false; else navDrop(); }
     S.view = v;
     ['viewHome', 'viewSearch', 'viewCats', 'viewStation', 'viewOut', 'viewPrint', 'viewOrders', 'viewFactory', 'viewStaff'].forEach(function (id) { $(id).classList.toggle('hidden', id !== v); });
     if (v === 'viewOrders') S.ordersKind = null;   // fetch again: someone else may have changed an order
@@ -2903,6 +2907,44 @@ window.KARVE_APP = true;
     $('weSave').onclick = saveWorker;
   }
 
+  // ---------- the phone's back button (26.12) ----------
+  // Yoel: "when I press back it should get me back to the previous page" – a sheet closes, a page goes back home,
+  // and only on the home screen does back leave the app. Every page that opens adds one step to the phone's history.
+  var NAV = { skip: 0, popClose: {}, popHome: false };
+  var SHEETS = [['staffEdit', 'weBack'], ['histSheet', 'hsBack'], ['factEdit', 'feBack'], ['slipSheet', 'slBack'], ['orderEdit', 'oeBack'], ['orderView', 'ovBack'], ['card', 'cardBack']];
+  function navPush(tag) { try { history.pushState({ karve: 1, k: tag }, ''); } catch (e) {} }
+  function navDrop() {   // the app closed a page by itself (saved, done): take its step off without moving again
+    try { if (history.state && history.state.karve) { NAV.skip++; history.back(); } } catch (e) {}
+  }
+  function navUp() {
+    if (!$('login').classList.contains('hidden')) return;
+    for (var i = 0; i < SHEETS.length; i++) {
+      var sh = $(SHEETS[i][0]);
+      if (sh && !sh.classList.contains('hidden')) {
+        NAV.popClose[SHEETS[i][0]] = true;
+        $(SHEETS[i][1]).click();   // its own back button – keeps the "leave without saving?" question
+        if (!sh.classList.contains('hidden')) { delete NAV.popClose[SHEETS[i][0]]; navPush(SHEETS[i][0]); }   // stayed: keep the step
+        return;
+      }
+    }
+    if (S.view && S.view !== 'viewHome') { NAV.popHome = true; show('viewHome'); }
+  }
+  function bindNav() {
+    var open = {};
+    var watch = new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        var id = m.target.id, now = !m.target.classList.contains('hidden');
+        if (now === !!open[id]) return;
+        open[id] = now;
+        if (now) navPush(id);
+        else if (NAV.popClose[id]) delete NAV.popClose[id];
+        else navDrop();
+      });
+    });
+    SHEETS.forEach(function (x) { var el = $(x[0]); if (el) { open[x[0]] = !el.classList.contains('hidden'); watch.observe(el, { attributes: true, attributeFilter: ['class'] }); } });
+    window.addEventListener('popstate', function () { if (NAV.skip) { NAV.skip--; return; } navUp(); });
+  }
+
   // ---------- events ----------
   function bind() {
     $('logoutBtn').onclick = function () { logout(false); };
@@ -2976,7 +3018,7 @@ window.KARVE_APP = true;
     });
     $('fVan').onchange = function () { S.edit.d.van = this.checked; updateSave(); };
     $('saveBtn').onclick = save;
-    bindOrders(); bindFactory(); bindStaff(); bindHist();
+    bindOrders(); bindFactory(); bindStaff(); bindHist(); bindNav();
   }
 
   buildKeypad(); bind();
