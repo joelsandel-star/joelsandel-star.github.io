@@ -816,6 +816,18 @@ nav.bottom{display:none}
 .hrow .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 .hrow .hq{font-size:21px;font-weight:800;min-width:44px;text-align:center}
 .hrow.ret .hq{color:var(--red)}
+/* 27.12 the order alarm: red lines on top of the home screen, the manager's settings under the workers */
+.halarm{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
+.halarm:empty{display:none}
+.fcard.alarm{border-inline-start-color:var(--red);background:#fff8f6}
+.fcard.alarm .name{font-size:16px}
+.fcard.bell{border-inline-start-color:var(--green)}
+.fcard.bell .name{font-size:16px}
+.aset{background:var(--paper);border:1px solid var(--line);border-inline-start:6px solid var(--red);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.aset .name{font-weight:800;font-size:17px}
+.aset .sub{font-size:13px;color:var(--muted)}
+.aset .achips{display:flex;flex-wrap:wrap;gap:8px}
+.aset > .chip{align-self:flex-start}
 </style>
 
 </head>
@@ -846,6 +858,7 @@ nav.bottom{display:none}
 
     <!-- 26.12 – Yoel: one home screen with big buttons for everything; tap one to go in -->
     <main id="viewHome" class="view hidden">
+      <div id="homeAlarm" class="halarm"></div>
       <div id="homeGrid" class="hgrid"></div>
     </main>
 
@@ -932,6 +945,7 @@ nav.bottom{display:none}
     <!-- 26.12 – manage workers -->
     <main id="viewStaff" class="view hidden">
       <div class="out-head"><h2>עובדים</h2><button class="primary" id="wNew">＋ עובד חדש</button></div>
+      <div id="alarmSet"></div>
       <div id="wList" class="list"></div>
     </main>
   </section>
@@ -1116,7 +1130,7 @@ window.KARVE_APP = true;
     fetch(URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' })
       .then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); })
       .then(function (o) {
-        if (o.t) { try { localStorage.setItem('karve_t', o.t); } catch (e) {} if (window.__karve) window.__karve.S.token = o.t; }
+        if (o.t) { try { localStorage.setItem('karve_t', o.t); } catch (e) {} if (window.__karve) window.__karve.S.token = o.t; if (window.caches) caches.open('karve-auth').then(function (c) { return c.put('t', new Response(o.t)); }).catch(function () {}); }
         if (o.ok) { if (ok) ok(o.r); } else if (bad) bad(new Error(o.e || 'שגיאה'));
       })
       .catch(function () { if (bad) bad(new Error('אין חיבור לאינטרנט – נסו שוב')); });
@@ -1193,7 +1207,7 @@ window.KARVE_APP = true;
     $('loginErr').textContent = '';
     $('login').classList.add('loading');
     call('login', pin).then(function (r) {
-      S.token = r.token; S.user = r.user; store('karve_t', r.token);
+      S.token = r.token; S.user = r.user; store('karve_t', r.token); authCache(r.token);
       pin = ''; drawDots();
       return start();
     }).catch(function (e) { $('loginErr').textContent = e.message; pin = ''; drawDots(); })
@@ -1201,11 +1215,12 @@ window.KARVE_APP = true;
   }
   function logout(silent) {
     if (S.token && !silent) call('logout', S.token).catch(function () {});
+    authCache(null); S.alarm = null; S.alarmAt = 0; if ($('homeAlarm')) $('homeAlarm').innerHTML = ''; if ($('alarmSet')) $('alarmSet').innerHTML = '';
     S.token = null; S.user = null; S.data = null; S.view = null; S.pickStation = ''; S.edit = null; S.print = null; S.catOpen = ''; store('karve_t', null); store('karve_d', null);
     $('app').classList.add('hidden'); $('card').classList.add('hidden'); $('login').classList.remove('hidden');
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
     ['orderView', 'orderEdit', 'factEdit', 'staffEdit', 'histSheet'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip();
-    S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null;
+    S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null; S.aBoot = 0;
   }
 
   // ---------- start ----------
@@ -1233,6 +1248,10 @@ window.KARVE_APP = true;
       if (can('מנות ומחירים')) { setupFilters(); }
       if (!S.pickStation || sts.indexOf(S.pickStation) < 0) S.pickStation = d.user.manager ? 'פלטות' : sts[0];
       show('viewHome');   // 26.12 – Yoel: always open on the home screen with all the buttons
+      authCache(S.token);
+      if (!S.aBoot) { S.aBoot = 1; alarmBoot(); }
+      var ah = /^#a=(\w+)/.exec(location.hash || '');   // opened from the ring: straight to that order
+      if (ah) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (factKeys().indexOf(ah[1]) >= 0) { S.fKey = ah[1]; show('viewFactory'); } }
   }
   function refresh() {
     S.print = null; S.ordersKind = null; S.fTabs = null; S.staff = null;
@@ -1304,7 +1323,8 @@ window.KARVE_APP = true;
       T.push({ v: 'viewFactory', fk: k, i: 'factory', t: FTILE[k][0], s: FTILE[k][1] + (wait ? ' · <span class="cnt"><span class="num">' + wait + '</span> ' + (wait > 1 ? 'ממתינות' : 'ממתינה') + ' לאישור</span>' : '') });
     });
     if (can('הדפסה')) T.push({ v: 'viewPrint', i: 'print', t: 'הדפסת תפריטים', s: "א׳–ד׳ · ה׳–ו׳ · 9x13 · פלטות" });
-    if (can('ניהול עובדים')) T.push({ v: 'viewStaff', i: 'staff', t: 'עובדים', s: 'קוד, עמדות וכפתורים לכל עובד' });
+    if (can('ניהול עובדים')) T.push({ v: 'viewStaff', i: 'staff', t: 'עובדים', s: 'קוד, עמדות וכפתורים לכל עובד' + (d.user.manager ? ' · ⏰ צלצול להזמנות' : '') });
+    drawAlarm(); if (factOk) loadAlarm(false);
     $('homeGrid').innerHTML = T.map(function (x) {
       return '<button class="htile" data-go="' + x.v + '"' + (x.fk ? ' data-fk="' + x.fk + '"' : '') + '>' + hsvg(x.i) + '<b>' + esc(x.t) + '</b><small>' + x.s + '</small></button>';
     }).join('') || '<div class="empty">עוד לא קיבלת כפתורים – לבקש מיואל</div>';
@@ -2831,6 +2851,7 @@ window.KARVE_APP = true;
       .catch(function (e) { $('wList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
   }
   function renderStaff() {
+    drawAlarmSet();
     if (!S.staff) { $('wList').innerHTML = '<div class="empty">טוען…</div>'; loadStaff(); return; }
     $('wList').innerHTML = S.staff.staff.map(function (w, i) {
       var st = w.manager ? 'מנהל · כל העמדות וכל הכפתורים' : (w.stations.length ? (w.stations.length > 1 ? 'עמדות ' : 'עמדת ') + w.stations.join(' · ') : 'בלי עמדה');
@@ -2905,6 +2926,125 @@ window.KARVE_APP = true;
     };
     $('weActive').onclick = function (e) { var b = e.target.closest('[data-on]'); if (!b || !S.wEdit) return; S.wEdit.w.active = b.getAttribute('data-on') === '1'; drawWorker(); };
     $('weSave').onclick = saveWorker;
+  }
+
+  // ---------- 27.12 the order alarm ----------
+  // Yoel: "ring and buzz the phone every hour from 9 till 1 o'clock, till the order is given. Only the manager, me, can
+  // shut down this option." The home screen shows today's orders that are not sent yet (red); a tap opens the order.
+  // The phone rings by itself (the app on the phone gets a push and shows a notification with sound + buzz).
+  var ALARMK = { daily: 'הזמנה יומית', salads: 'הזמנת סלטים', karve: 'הזמנת קארוו' };
+  function pushOk() { return APP && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function authCache(t) {   // the app's service worker asks the server what to say – it needs the login
+    if (!APP || !('caches' in window)) return;
+    caches.open('karve-auth').then(function (c) { return t ? c.put('t', new Response(t)) : c.delete('t'); }).catch(function () {});
+  }
+  function u8(b64) { var s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4)), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function sameKey(buf, b64) { if (!buf) return true; var a = new Uint8Array(buf), b = u8(b64); if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+  function devName() { var m = /Android[^;)]*;\s*([^;)]+?)(?:\s+Build|\))/.exec(navigator.userAgent); return m ? m[1] : (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'טלפון'); }
+  function pushSub(ask) {   // ask = the worker tapped "turn on" (the phone asks for permission once)
+    if (!pushOk()) return Promise.reject(new Error('הטלפון הזה לא יכול לצלצל מהאפליקציה'));
+    return Promise.resolve(ask ? Notification.requestPermission() : Notification.permission).then(function (p) {
+      if (p !== 'granted') throw new Error(p === 'denied' ? 'ההתראות חסומות: הגדרות הטלפון ← אפליקציות ← קארוו ← התראות ← לאפשר' : 'הצלצול לא הופעל');
+      return Promise.all([navigator.serviceWorker.ready, S.pushKey || call('pushKey', S.token)]);
+    }).then(function (x) {
+      var reg = x[0], key = S.pushKey = x[1];
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub && !sameKey(sub.options && sub.options.applicationServerKey, key)) return sub.unsubscribe().then(function () { return null; });
+        return sub;
+      }).then(function (sub) { return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }); });
+    }).then(function (sub) { S.pushEp = sub.endpoint; return call('pushSave', S.token, sub.endpoint, devName()); });
+  }
+  function alarmBoot() {   // every start: keep this phone's address fresh (no question when it was allowed before)
+    if (!factKeys().length) return;
+    loadAlarm(true);
+    if (pushOk() && Notification.permission === 'granted') pushSub(false).then(function () { loadAlarm(true); }).catch(function () {});
+  }
+  function loadAlarm(force) {
+    if (!S.token || !factKeys().length) return;
+    if (!force && S.alarmAt && Date.now() - S.alarmAt < 120000) return;
+    S.alarmAt = Date.now();
+    call('getAlarm', S.token).then(function (a) {
+      S.alarm = a;
+      if (S.view === 'viewHome') drawAlarm();
+      if (S.view === 'viewStaff') drawAlarmSet();
+    }).catch(function () { S.alarmAt = 0; });
+  }
+  function bellOn() { var a = S.alarm; return pushOk() && Notification.permission === 'granted' && !!a && a.mine > 0; }
+  function drawAlarm() {
+    var a = S.alarm, el = $('homeAlarm');
+    if (!el) return;
+    if (!a || !factKeys().length) { el.innerHTML = ''; return; }
+    var h = a.items.map(function (it, i) {
+      var st = it.state === 'waiting' ? ['wait', 'ממתינה לאישור'] : it.state === 'approved' ? ['yes', 'אושרה – לשלוח'] : it.state === 'missing' ? ['no', 'לא נפתחה'] : ['no', 'לא נשלחה'];
+      return '<div class="fcard alarm" data-ai="' + i + '"><div class="main"><div class="name">⏰ ' + esc(ALARMK[it.key] || '') + ' · ' + esc(it.day) + ' ' + esc(it.dm) + '</div>' +
+        '<div class="sub">מועד אחרון: היום ' + esc(a.deadline) + (it.who ? ' · ' + esc(it.who) : '') + (it.on === false ? ' · הצלצול כבוי' : '') + '</div></div>' +
+        '<div class="side"><span class="pill ' + st[0] + '">' + st[1] + '</span></div></div>';
+    }).join('');
+    if (pushOk() && !bellOn()) h += '<div class="fcard bell" data-bell="1"><div class="main"><div class="name">🔔 צלצול בטלפון הזה</div>' +
+      '<div class="sub">ביום של מועד אחרון: כל שעה עד שההזמנה נשלחת</div></div><div class="side"><span class="pill grey">להפעיל</span></div></div>';
+    el.innerHTML = h;
+  }
+  function openAlarm(it) {
+    if (!it) return;
+    S.fKey = it.key; show('viewFactory');
+    if (it.state !== 'missing') openFact(it.key, it.tab);
+  }
+  function bellTap() {
+    if (S.bellBusy) return;
+    S.bellBusy = true;
+    pushSub(true).then(function () { toast('🔔 הצלצול הופעל בטלפון הזה'); loadAlarm(true); })
+      .catch(function (e) { toast(e.message, true); })
+      .then(function () { S.bellBusy = false; });
+  }
+  // the manager's settings – on the workers screen
+  function drawAlarmSet() {
+    var el = $('alarmSet'), a = S.alarm;
+    if (!el) return;
+    if (!S.user || !S.user.manager) { el.innerHTML = ''; return; }
+    if (!a || !a.cfg) { el.innerHTML = ''; loadAlarm(true); return; }
+    var c = a.cfg, ph = {}, last = a.last;
+    (a.phones || []).forEach(function (n) { ph[n] = (ph[n] || 0) + 1; });
+    var phones = Object.keys(ph).map(function (n) { return n + (ph[n] > 1 ? ' (' + ph[n] + ')' : ''); }).join(' · ');
+    el.innerHTML = '<div class="aset"><div class="name">⏰ צלצול להזמנות</div>' +
+      '<div class="sub">ביום של מועד אחרון: כל שעה, ועוד פעם לפני הסגירה, עד שההזמנה נשלחת. רק אתה משנה את זה.</div>' +
+      '<div class="achips">' + ['daily', 'salads', 'karve'].map(function (k) { return '<button class="chip' + (c.on[k] ? ' on' : '') + '" data-ak="' + k + '">' + ALARMK[k] + '</button>'; }).join('') + '</div>' +
+      '<div class="cnt"><span class="lbl">משעה</span><button data-ah="from" data-d="-1">−</button><b class="num">' + c.from + ':00</b><button data-ah="from" data-d="1">+</button></div>' +
+      '<div class="cnt"><span class="lbl">עד (המועד האחרון)</span><button data-ah="to" data-d="-1">−</button><b class="num">' + c.to + ':00</b><button data-ah="to" data-d="1">+</button></div>' +
+      '<div class="sub">טלפונים עם צלצול: ' + (phones ? esc(phones) : 'עוד אין') + '</div>' +
+      (last && last.at ? '<div class="sub">צלצול אחרון: ' + esc(dm(last.at)) + ' · ' + (last.sent ? last.sent + ' טלפונים' : last.due && last.due.length ? 'אין טלפון עם צלצול' : 'הכול נשלח') + '</div>' : '') +
+      (pushOk() ? '<button class="chip" data-atest="1">' + (bellOn() ? '🔔 בדיקה בטלפון שלי' : '🔔 להפעיל בטלפון שלי') + '</button>' : '') + '</div>';
+  }
+  function setAlarmCfg(c) {
+    if (S.aBusy) return;
+    S.aBusy = true;
+    call('setAlarm', S.token, c).then(function (a) { S.alarm = a; S.alarmAt = Date.now(); drawAlarmSet(); toast('נשמר'); })
+      .catch(function (e) { toast(e.message, true); }).then(function () { S.aBusy = false; });
+  }
+  function bindAlarm() {
+    $('homeAlarm').onclick = function (e) {
+      if (e.target.closest('[data-bell]')) return bellTap();
+      var c = e.target.closest('[data-ai]'); if (c && S.alarm) openAlarm(S.alarm.items[Number(c.getAttribute('data-ai'))]);
+    };
+    $('alarmSet').onclick = function (e) {
+      var a = S.alarm; if (!a || !a.cfg) return;
+      var c = JSON.parse(JSON.stringify(a.cfg)), b;
+      if ((b = e.target.closest('[data-ak]'))) { var k = b.getAttribute('data-ak'); c.on[k] = !c.on[k]; return setAlarmCfg(c); }
+      if ((b = e.target.closest('[data-ah]'))) {
+        var f = b.getAttribute('data-ah'), v = c[f] + Number(b.getAttribute('data-d'));
+        if (f === 'from' && (v < 6 || v > 12 || v >= c.to)) return;
+        if (f === 'to' && (v <= c.from || v > 18)) return;
+        c[f] = v; return setAlarmCfg(c);
+      }
+      if (e.target.closest('[data-atest]')) {
+        (bellOn() ? Promise.resolve() : pushSub(true)).then(function () { return call('pushTest', S.token); })
+          .then(function (r) { toast(r.sent ? '🔔 נשלח – הטלפון יצלצל עוד רגע' : 'לא הגיע לטלפון – לנסות שוב'); loadAlarm(true); })
+          .catch(function (err) { toast(err.message, true); });
+      }
+    };
+    if (APP && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+      var m = e.data || {};
+      if (m.type === 'karve-alarm' && S.token) { loadAlarm(true); if (m.key && factKeys().indexOf(m.key) >= 0) { S.fKey = m.key; show('viewFactory'); } }
+    });
   }
 
   // ---------- the phone's back button (26.12) ----------
@@ -3018,7 +3158,7 @@ window.KARVE_APP = true;
     });
     $('fVan').onchange = function () { S.edit.d.van = this.checked; updateSave(); };
     $('saveBtn').onclick = save;
-    bindOrders(); bindFactory(); bindStaff(); bindHist(); bindNav();
+    bindOrders(); bindFactory(); bindStaff(); bindHist(); bindAlarm(); bindNav();
   }
 
   buildKeypad(); bind();
