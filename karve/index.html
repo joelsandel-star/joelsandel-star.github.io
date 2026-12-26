@@ -791,6 +791,14 @@ nav.bottom{display:none}
 .fline .main,.fline .fhist{cursor:pointer}
 .fline .name .hico svg{width:13px;height:13px;color:var(--muted);vertical-align:-1px;margin-inline-start:6px}
 #histSheet{z-index:25}
+.fgo{margin-inline-start:auto;display:flex;flex-direction:column;align-items:center;min-width:62px;line-height:1.1;padding-inline-start:6px}
+.fgo i{font-style:normal;font-size:10.5px;color:var(--muted)}
+.fgo b{font-size:15px;font-weight:800}
+.fgo s{display:block;width:58px;height:7px;border-radius:4px;background:var(--red);overflow:hidden;margin-top:3px;text-decoration:none}
+.fgo u{display:block;height:100%;background:var(--ok);text-decoration:none}
+.fgo.g0 b,.fgo.g1 b{color:var(--ok)}
+.fgo.g2 b{color:#b26b00}
+.fgo.g3 b{color:var(--red)}
 .hsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
 .hsum div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
 .hsum span{display:block;font-size:12px;color:var(--muted)}
@@ -917,7 +925,7 @@ nav.bottom{display:none}
 
     <!-- 26.12 – factory order: the daily, salads and Karve order sheets (the same tabs, nothing copied) -->
     <main id="viewFactory" class="view hidden">
-      <div class="out-head"><h2>הזמנה מהמפעל</h2></div>
+      <div class="out-head"><h2 id="fHead">הזמנה מהמפעל</h2></div>
       <div id="fList" class="list"></div>
     </main>
 
@@ -1268,7 +1276,7 @@ window.KARVE_APP = true;
   function hsvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + HICON[k] + '"/></svg>'; }
   function renderHome() {
     var d = S.data, T = [];
-    var ordersOk = can('הזמנות – הכנה') || can('הזמנות – פתיחה ועריכה'), factOk = can('הזמנה מהמפעל') || can('אישור הזמנות מפעל');
+    var ordersOk = can('הזמנות – הכנה') || can('הזמנות – פתיחה ועריכה'), fks = factKeys(), factOk = fks.length > 0;
     if (ordersOk && !S.orders && S.ordersKind == null && !S.oLoading) { S.oLoading = 1; loadOrders('recent').then(function () { S.oLoading = 0; }); }
     if (factOk && !S.fTabs && !S.fLoading) { S.fLoading = 1; loadFactory().then(function () { S.fLoading = 0; }); }
     if (ordersOk) {
@@ -1287,14 +1295,14 @@ window.KARVE_APP = true;
       var miss = d.dishes.filter(function (x) { return missingPrice(x); }).length;
       T.push({ v: 'viewSearch', i: 'dishes', t: 'מנות ומחירים', s: 'כל המנות · חיפוש · קטגוריות' + (miss ? ' · <span class="red">' + miss + '</span> בלי מחיר' : '') });
     }
-    if (factOk) {
-      var wait = S.fTabs ? S.fTabs.tabs.filter(function (t) { return fWaiting(t) && !fFinal(t); }).length : 0;
-      T.push({ v: 'viewFactory', i: 'factory', t: 'הזמנה מהמפעל', s: 'יומי · סלטים · קארוו' + (wait ? ' · <span class="cnt"><span class="num">' + wait + '</span> ' + (wait > 1 ? 'ממתינות' : 'ממתינה') + ' לאישור</span>' : '') });
-    }
+    fks.forEach(function (k) {   // 26.12 – Yoel: 3 separate buttons, each given on its own
+      var wait = S.fTabs ? S.fTabs.tabs.filter(function (t) { return t.key === k && fWaiting(t) && !fFinal(t); }).length : 0;
+      T.push({ v: 'viewFactory', fk: k, i: 'factory', t: FTILE[k][0], s: FTILE[k][1] + (wait ? ' · <span class="cnt"><span class="num">' + wait + '</span> ' + (wait > 1 ? 'ממתינות' : 'ממתינה') + ' לאישור</span>' : '') });
+    });
     if (can('הדפסה')) T.push({ v: 'viewPrint', i: 'print', t: 'הדפסת תפריטים', s: "א׳–ד׳ · ה׳–ו׳ · 9x13 · פלטות" });
     if (can('ניהול עובדים')) T.push({ v: 'viewStaff', i: 'staff', t: 'עובדים', s: 'קוד, עמדות וכפתורים לכל עובד' });
     $('homeGrid').innerHTML = T.map(function (x) {
-      return '<button class="htile" data-go="' + x.v + '">' + hsvg(x.i) + '<b>' + esc(x.t) + '</b><small>' + x.s + '</small></button>';
+      return '<button class="htile" data-go="' + x.v + '"' + (x.fk ? ' data-fk="' + x.fk + '"' : '') + '>' + hsvg(x.i) + '<b>' + esc(x.t) + '</b><small>' + x.s + '</small></button>';
     }).join('') || '<div class="empty">עוד לא קיבלת כפתורים – לבקש מיואל</div>';
   }
 
@@ -2535,6 +2543,11 @@ window.KARVE_APP = true;
   // The same tabs Yoel orders from today. A worker fills the amounts and sends them for approval; whoever approves
   // taps "אישור". Sending to the factory stays as today (the green button in the sheet, or "שלח הזמנה").
   var FKEYS = { daily: 'הזמנה יומית', salads: 'סלטים – שבועי', karve: 'קארוו – חמישי' };
+  var FPERM = { daily: 'הזמנה יומית', salads: 'הזמנת סלטים', karve: 'הזמנת קארוו' };
+  var FTILE = { daily: ['הזמנה יומית', 'ראשון עד חמישי'], salads: ['הזמנת סלטים', 'שבועית · רביעי'], karve: ['הזמנת קארוו', 'שבועית · חמישי'] };
+  function factKeys() {   // the order sheets this worker may open (old single button = all 3)
+    return ['daily', 'salads', 'karve'].filter(function (k) { return can(FPERM[k]) || can('הזמנה מהמפעל') || can('אישור הזמנות מפעל'); });
+  }
   function fFinal(t) { return t.status === 'סופי' || !!t.sent; }
   function fWaiting(t) { return /^⏳/.test(t.mark || ''); }
   function fOk(t) { return /^✔/.test(t.mark || ''); }
@@ -2573,11 +2586,13 @@ window.KARVE_APP = true;
   }
   function renderFactory() {
     if (!S.fTabs) { if (!S.fLoading) { S.fLoading = 1; loadFactory().then(function () { S.fLoading = 0; }); } $('fList').innerHTML = '<div class="empty">טוען את גיליונות ההזמנה…</div>'; return; }
-    var T = S.fTabs.tabs;
-    $('fList').innerHTML = Object.keys(FKEYS).map(function (k) {
+    var T = S.fTabs.tabs, keys = factKeys();
+    if (keys.indexOf(S.fKey) < 0) S.fKey = keys[0];
+    $('fHead').textContent = FTILE[S.fKey] ? FTILE[S.fKey][0] : 'הזמנה מהמפעל';
+    $('fList').innerHTML = [S.fKey].map(function (k) {
       var mine = T.filter(function (t) { return t.key === k; });
       var open = mine.some(function (t) { return !fFinal(t); });
-      return '<div class="sec-title">' + esc(FKEYS[k]) + '</div>' + mine.map(fcardHtml).join('') +
+      return mine.map(fcardHtml).join('') +
         (open ? '' : '<div class="fnone">אין עדיין לשונית פתוחה להזמנה הבאה – היא נפתחת בגיליון</div>');
     }).join('');
   }
@@ -2617,7 +2632,7 @@ window.KARVE_APP = true;
       (o.event ? '<span><b>' + esc(o.event) + '</b></span>' : '') +
       '<span class="pill ' + st[0] + '">' + esc(st[1]) + '</span></div>' +
       (fWaiting(o) || fOk(o) ? '<div class="review">' + esc((fOk(o) ? 'אישר: ' : 'נשלחה לאישור · ') + fWho(o)) + (fOk(o) ? '<br>השליחה למפעל: הכפתור הירוק בגיליון, או לכתוב לי „שלח הזמנה”' : '') + '</div>' : '') +
-      (fin ? '<div class="review">ההזמנה סופית – אפשר רק לראות</div>' : !o.canEdit ? '<div class="review">אפשר לראות ולאשר – למלא כמויות צריך את הכפתור „הזמנה מהמפעל”</div>' : '') + '</div>';
+      (fin ? '<div class="review">ההזמנה סופית – אפשר רק לראות</div>' : !o.canEdit ? '<div class="review">אפשר לראות ולאשר – למלא כמויות צריך את הכפתור „' + esc(FTILE[F.key][0]) + '”</div>' : '') + '</div>';
     F.secs = []; F.hl = o.hist.map(histLabel);
     o.rows.forEach(function (x) { if (x.sec && F.secs.indexOf(x.sec) < 0) F.secs.push(x.sec); });
     drawFactSecs(); drawFactList(); drawFactBar();
@@ -2633,10 +2648,12 @@ window.KARVE_APP = true;
     if (x.unit) bits.push('<span>' + esc(x.unit) + '</span>');
     if (x.brand) bits.push('<span>' + esc(x.brand) + '</span>');
     // 26.12 – Yoel: "what number goes to what?" – each past order in its own little box: the day and date on top, the amount under it
-    var hist = x.hist.some(function (v) { return v !== '' && v !== '0'; }) ? '<div class="fhist"><span class="hl">הוזמן</span>' + x.hist.map(function (v, i) {
+    var boxes = x.hist.some(function (v) { return v !== '' && v !== '0'; }) ? '<span class="hl">הוזמן</span>' + x.hist.map(function (v, i) {
       var z = v === '' || v === '0';
       return '<span class="hb' + (z ? ' z' : '') + '"><i>' + esc(S.fact.hl[i] || '') + '</i><b class="num">' + esc(z ? '0' : v) + '</b></span>';
-    }).join('') + '</div>' : '';
+    }).join('') : '';
+    var gauge = goHtml(x.go);
+    var hist = boxes || gauge ? '<div class="fhist">' + boxes + gauge + '</div>' : '';
     if (x.shelf) bits.push('<span>במדף <span class="num">' + esc(x.shelf) + '</span></span>');
     if (x.ret) bits.push('<span class="red">השמדות <span class="num">' + esc(x.ret) + '</span></span>');
     if (x.sug !== '' && x.sug !== '0') bits.push(edit && Number(x.sug) !== q ? '<button class="sug" data-sug="' + x.r + '">הצעה ' + esc(x.sug) + '</button>' : '<span>הצעה <span class="num">' + esc(x.sug) + '</span></span>');
@@ -2646,6 +2663,12 @@ window.KARVE_APP = true;
       (edit && o.hasNote && (q > 0 || note) ? '<button class="nbtn" data-note="' + x.r + '">' + (note ? 'שינוי הערה' : 'הערה למפעל') + '</button>' : '') + '</div>' +
       (edit ? '<span class="qty' + (q ? ' has' : '') + '" data-fr="' + x.r + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + qtxt(q) + '</b><button data-d="1" aria-label="עוד">+</button></span>'
             : '<b class="num fq">' + (q ? qtxt(q) : '–') + '</b>') + hist + '</div>';
+  }
+  // 26.12 – Yoel: a little picture of how well the product goes: all green = no returns, the more השמדות the more red
+  function goHtml(g) {
+    if (!g || !(g.o > 0)) return '';
+    var p = Math.min(100, Math.round(g.r / g.o * 100)), c = p === 0 ? 'g0' : p < 10 ? 'g1' : p < 25 ? 'g2' : 'g3';
+    return '<span class="fgo ' + c + '"><i>השמדות</i><b class="num">' + p + '%</b><s><u style="width:' + (100 - p) + '%"></u></s></span>';
   }
   function drawFactList() {
     var F = S.fact, q = nrm(F.q), words = q ? q.split(' ') : [], last = null, h = '';
@@ -2788,7 +2811,7 @@ window.KARVE_APP = true;
 
   // ---------- workers (26.12) ----------
   var PLBL = { 'עמדה': 'עמדה – יש / נגמר', 'נגמר': 'נגמר (לוולט)', 'הזמנות – הכנה': 'הזמנות לקוחות – הכנה', 'הזמנות – פתיחה ועריכה': 'הזמנות לקוחות – פתיחה ועריכה',
-               'מנות ומחירים': 'מנות ומחירים', 'הדפסה': 'הדפסת תפריטים', 'הזמנה מהמפעל': 'הזמנה מהמפעל – מילוי', 'אישור הזמנות מפעל': 'הזמנה מהמפעל – אישור', 'ניהול עובדים': 'עובדים' };
+               'מנות ומחירים': 'מנות ומחירים', 'הדפסה': 'הדפסת תפריטים', 'הזמנה יומית': 'הזמנה יומית', 'הזמנת סלטים': 'הזמנת סלטים', 'הזמנת קארוו': 'הזמנת קארוו', 'אישור הזמנות מפעל': 'אישור הזמנות (כל ה־3)', 'ניהול עובדים': 'עובדים' };
   function loadStaff() {
     return call('getStaff', S.token).then(function (r) { S.staff = r; if (S.view === 'viewStaff') renderStaff(); })
       .catch(function (e) { $('wList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
@@ -2876,7 +2899,7 @@ window.KARVE_APP = true;
     $('refreshBtn').onclick = function () { refresh().then(function () { toast('עודכן'); }); };
     $('homeBtn').onclick = function () { show('viewHome'); };
     Array.prototype.forEach.call(document.querySelectorAll('.dmode'), function (x) { x.onclick = function (e) { var b = e.target.closest('[data-dv]'); if (b && S.view !== b.getAttribute('data-dv')) show(b.getAttribute('data-dv')); }; });
-    $('homeGrid').onclick = function (e) { var b = e.target.closest('[data-go]'); if (b) show(b.getAttribute('data-go')); };
+    $('homeGrid').onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; if (b.getAttribute('data-fk')) S.fKey = b.getAttribute('data-fk'); show(b.getAttribute('data-go')); };
     Array.prototype.forEach.call(document.querySelectorAll('#app .brand-mini'), function (x) { x.onclick = function () { show('viewHome'); }; });
     $('q').oninput = function () { S.q = this.value; renderSearch(); };
     $('fCat').onchange = function () { S.cat = this.value; renderSearch(); };
