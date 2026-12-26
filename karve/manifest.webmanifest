@@ -1,8 +1,10 @@
 {
+ "id": "/karve/",
  "name": "קארוו – ניהול",
  "short_name": "קארוו",
  "lang": "he",
  "dir": "rtl",
+ "prefer_related_applications": false,
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
