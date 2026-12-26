@@ -2774,12 +2774,22 @@ window.KARVE_APP = true;
     call('getItemHistory', S.token, H.key, x.sku, x.name).then(function (r) { if (S.hist !== H) return; H.r = r; drawHist(); })
       .catch(function (e) { if (S.hist === H) $('hsList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
   }
+  function unitK(u) {   // same rules as the server: a return in another unit is not compared
+    var s = String(u || '').trim(); if (!s) return '';
+    if (/גר/.test(s)) return 'g'; if (/ק["״']?ג|קילו/.test(s)) return 'kg'; if (/מ["״']?ל/.test(s)) return 'ml'; if (/ליטר/.test(s)) return 'l';
+    if (/גסטר/.test(s)) return 'gastro'; if (/יח|מנה/.test(s)) return 'unit'; return s;
+  }
+  function sameQ(q, ru, iu) {
+    var r = unitK(ru), i = unitK(iu);
+    if (!r || r === i) return q; if (!i) return r === 'unit' || r === 'gastro' ? q : null;
+    if (r === 'g' && i === 'kg') return q / 1000; if (r === 'ml' && i === 'l') return q / 1000; return null;
+  }
   function drawHist() {
     var H = S.hist, r = H.r, x = H.x, E = r.entries, now = new Date(), d30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
     var add = function (a, e) { return a + e.q; };
     var o = E.filter(function (e) { return e.t === 'o'; }), rt = E.filter(function (e) { return e.t === 'r'; });
     var o30 = o.filter(function (e) { var d = hDay(e.d); return d && d >= d30; }), r30 = rt.filter(function (e) { var d = hDay(e.d); return d && d >= d30; });
-    var so = o30.reduce(add, 0), sr = r30.reduce(add, 0), last = o[0], ld = last && hDay(last.d);
+    var so = o30.reduce(add, 0), sr = r30.reduce(function (a, e) { var q = sameQ(e.q, e.u, x.unit); return a + (q == null ? 0 : q); }, 0), last = o[0], ld = last && hDay(last.d);
     $('hsHead').innerHTML = '<div class="fhead"><h2>' + esc(x.name || x.sku) + '</h2><div class="facts">' +
       (x.sku ? '<span class="num">' + esc(x.sku) + '</span>' : '') + (x.unit ? '<span>' + esc(x.unit) + '</span>' : '') +
       (r.old.length ? '<span>קודים קודמים: <span class="num">' + esc(r.old.join(' · ')) + '</span></span>' : '') + '</div></div>' +
@@ -2799,7 +2809,7 @@ window.KARVE_APP = true;
       if (e.n) extra.push(e.n);
       h += '<div class="hrow' + (e.t === 'r' ? ' ret' : '') + '"><div class="hd">' + (d ? HDAY[d.getDay()] + ' <b class="num">' + d.getDate() + '.' + (d.getMonth() + 1) + '</b>' : '') + '</div>' +
         '<div class="main"><div class="name">' + (e.t === 'r' ? 'השמדה' : 'הזמנה') + ' <span class="muted">· ' + esc(e.s) + '</span></div>' +
-        (extra.length ? '<div class="sub">' + esc(extra.join(' · ')) + '</div>' : '') + '</div><b class="hq num">' + qtxt(e.q) + '</b></div>';
+        (extra.length ? '<div class="sub">' + esc(extra.join(' · ')) + '</div>' : '') + '</div><b class="hq num">' + qtxt(e.q) + (e.u && unitK(e.u) !== unitK(x.unit) && unitK(e.u) ? '<small> ' + esc(e.u) + '</small>' : '') + '</b></div>';
     });
     if (r.more) h += '<div class="empty">ועוד ' + r.more + ' ישנים יותר</div>';
     $('hsList').innerHTML = h || '<div class="empty">' + (E.length ? 'אין כאן' : 'אין היסטוריה למוצר הזה בגיליונות') + '</div>';
