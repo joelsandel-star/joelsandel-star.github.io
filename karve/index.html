@@ -2559,6 +2559,7 @@ window.KARVE_APP = true;
     return call('getFactoryTabs', S.token).then(function (r) {
       if (seq !== S.fSeq) return;
       S.fTabs = r;
+      if (!S.hWarm) { S.hWarm = 1; call('warmHistory', S.token).catch(function () { S.hWarm = 0; }); }   // product history ready before a tap
       if (S.view === 'viewFactory') renderFactory();
       if (S.view === 'viewHome') renderHome();
     }).catch(function (e) { if (seq === S.fSeq && S.view === 'viewFactory') $('fList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
