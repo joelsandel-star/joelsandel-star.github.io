@@ -828,6 +828,16 @@ nav.bottom{display:none}
 .aset .sub{font-size:13px;color:var(--muted)}
 .aset .achips{display:flex;flex-wrap:wrap;gap:8px}
 .aset > .chip{align-self:flex-start}
+/* 27.12 returns */
+.rinfo{font-size:13.5px;color:var(--muted);margin:2px 2px 10px;line-height:1.45}
+.rinfo b{color:var(--ink)}
+#rSeg{margin-bottom:8px}
+#viewReturns .savebar{display:flex;justify-content:center}
+#viewReturns .savebar.hidden{display:none}
+#viewReturns .savebar .primary.big{flex:1;max-width:520px;margin:0}
+.rmore{font-size:13px;color:var(--muted);margin:10px 2px 4px}
+/* ===== MODULES BEGIN ===== */
+/* ===== MODULES END ===== */
 </style>
 
 </head>
@@ -941,6 +951,19 @@ nav.bottom{display:none}
       <div class="out-head"><h2 id="fHead">הזמנה מהמפעל</h2></div>
       <div id="fList" class="list"></div>
     </main>
+
+    <!-- 27.12 – returns (השמדות): what came back at the end of the week -->
+    <main id="viewReturns" class="view hidden">
+      <div class="out-head"><h2>השמדות</h2></div>
+      <div class="seg two" id="rSeg"><button data-rk="daily">🍲 אוכל מוכן</button><button data-rk="salads">🥗 סלטים</button></div>
+      <div class="rinfo" id="rInfo"></div>
+      <div class="searchbar"><input id="rQ" type="search" placeholder="מוצר שלא ברשימה – שם או מק״ט" autocomplete="off"></div>
+      <div id="rList" class="list flist"></div>
+      <div class="spacer"></div>
+      <div class="savebar hidden" id="rBar"><button class="primary big" id="rSave">שמירה</button></div>
+    </main>
+    <!-- ===== MODULES-VIEWS BEGIN ===== -->
+    <!-- ===== MODULES-VIEWS END ===== -->
 
     <!-- 26.12 – manage workers -->
     <main id="viewStaff" class="view hidden">
@@ -1094,6 +1117,9 @@ nav.bottom{display:none}
     </div>
   </section>
 
+  <!-- ===== MODULES-SHEETS BEGIN ===== -->
+  <!-- ===== MODULES-SHEETS END ===== -->
+
   <!-- one worker (26.12) -->
   <section id="staffEdit" class="sheet hidden" aria-modal="true">
     <div class="sheet-inner">
@@ -1221,6 +1247,7 @@ window.KARVE_APP = true;
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
     ['orderView', 'orderEdit', 'factEdit', 'staffEdit', 'histSheet'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip();
     S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null; S.aBoot = 0;
+    MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { if ($(x[0])) $(x[0]).classList.add('hidden'); }); if (m.reset) try { m.reset(); } catch (e) {} });
   }
 
   // ---------- start ----------
@@ -1251,7 +1278,7 @@ window.KARVE_APP = true;
       authCache(S.token);
       if (!S.aBoot) { S.aBoot = 1; alarmBoot(); }
       var ah = /^#a=(\w+)/.exec(location.hash || '');   // opened from the ring: straight to that order
-      if (ah) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (factKeys().indexOf(ah[1]) >= 0) { S.fKey = ah[1]; show('viewFactory'); } }
+      if (ah) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} openRing(ah[1]); }
   }
   function refresh() {
     S.print = null; S.ordersKind = null; S.fTabs = null; S.staff = null;
@@ -1263,9 +1290,10 @@ window.KARVE_APP = true;
     if (was === 'viewHome' && v !== 'viewHome') navPush('view');
     if (was && was !== 'viewHome' && v === 'viewHome') { if (NAV.popHome) NAV.popHome = false; else navDrop(); }
     S.view = v;
-    ['viewHome', 'viewSearch', 'viewCats', 'viewStation', 'viewOut', 'viewPrint', 'viewOrders', 'viewFactory', 'viewStaff'].forEach(function (id) { $(id).classList.toggle('hidden', id !== v); });
+    ['viewHome', 'viewSearch', 'viewCats', 'viewStation', 'viewOut', 'viewPrint', 'viewOrders', 'viewFactory', 'viewStaff', 'viewReturns'].concat(modViews()).forEach(function (id) { var el = $(id); if (el) el.classList.toggle('hidden', id !== v); });
     if (v === 'viewOrders') S.ordersKind = null;   // fetch again: someone else may have changed an order
     if (v === 'viewFactory') S.fTabs = null;       // and the order sheets
+    if (v === 'viewReturns' && was !== 'viewReturns') { S.ret = null; S.rCh = {}; S.rQ = ''; if ($('rQ')) $('rQ').value = ''; }
     // one way around: "→ בית" on every page, "יציאה" only on the home screen
     $('homeBtn').classList.toggle('hidden', v === 'viewHome'); $('logoutBtn').classList.toggle('hidden', v !== 'viewHome');
     Array.prototype.forEach.call(document.querySelectorAll('[data-dv]'), function (b) { b.classList.toggle('on', b.getAttribute('data-dv') === v); });
@@ -1283,7 +1311,10 @@ window.KARVE_APP = true;
     if (S.view === 'viewOrders') renderOrders();
     if (S.view === 'viewFactory') renderFactory();
     if (S.view === 'viewStaff') renderStaff();
+    if (S.view === 'viewReturns') renderReturns();
+    MODS.forEach(function (m) { if (m.render && m.views && m.views.indexOf(S.view) >= 0) m.render(S.view); });
   }
+  function modViews() { var o = []; MODS.forEach(function (m) { (m.views || []).forEach(function (v) { o.push(v); }); }); return o; }
 
   // ---------- home screen (26.12) ----------
   // Yoel: "all the options in the front, then you go in". One big button per job; workers see only theirs.
@@ -1294,7 +1325,8 @@ window.KARVE_APP = true;
     dishes: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M15.4 15.4L20 20 M8 10.5h5 M10.5 8v5',
     print: 'M7 9V3h10v6 M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2 M7 14h10v7H7z',
     factory: 'M3 21V10l5 3V10l5 3V10l5 3V5h3v16z M7 17h2 M12 17h2 M17 17h2',
-    staff: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 4.5a3.2 3.2 0 0 1 0 6.2 M18 14.3c1.8.8 3 2.7 3 4.9'
+    staff: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 4.5a3.2 3.2 0 0 1 0 6.2 M18 14.3c1.8.8 3 2.7 3 4.9',
+    ret: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6'
   };
   function hsvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + HICON[k] + '"/></svg>'; }
   function renderHome() {
@@ -1322,6 +1354,8 @@ window.KARVE_APP = true;
       var wait = S.fTabs ? S.fTabs.tabs.filter(function (t) { return t.key === k && fWaiting(t) && !fFinal(t); }).length : 0;
       T.push({ v: 'viewFactory', fk: k, i: 'factory', t: FTILE[k][0], s: FTILE[k][1] + (wait ? ' · <span class="cnt"><span class="num">' + wait + '</span> ' + (wait > 1 ? 'ממתינות' : 'ממתינה') + ' לאישור</span>' : '') });
     });
+    if (can('השמדות')) T.push({ v: 'viewReturns', i: 'ret', t: 'השמדות', s: 'מה חזר בסוף השבוע · אוכל וסלטים' });
+    MODS.forEach(function (m) { if (!m.tile) return; try { var x = m.tile(d); if (x) T.push(x); } catch (e) {} });
     if (can('הדפסה')) T.push({ v: 'viewPrint', i: 'print', t: 'הדפסת תפריטים', s: "א׳–ד׳ · ה׳–ו׳ · 9x13 · פלטות" });
     if (can('ניהול עובדים')) T.push({ v: 'viewStaff', i: 'staff', t: 'עובדים', s: 'קוד, עמדות וכפתורים לכל עובד' + (d.user.manager ? ' · ⏰ צלצול להזמנות' : '') });
     drawAlarm(); if (factOk) loadAlarm(false);
@@ -2845,7 +2879,7 @@ window.KARVE_APP = true;
 
   // ---------- workers (26.12) ----------
   var PLBL = { 'עמדה': 'עמדה – יש / נגמר', 'נגמר': 'נגמר (לוולט)', 'הזמנות – הכנה': 'הזמנות לקוחות – הכנה', 'הזמנות – פתיחה ועריכה': 'הזמנות לקוחות – פתיחה ועריכה',
-               'מנות ומחירים': 'מנות ומחירים', 'הדפסה': 'הדפסת תפריטים', 'הזמנה יומית': 'הזמנה יומית', 'הזמנת סלטים': 'הזמנת סלטים', 'הזמנת קארוו': 'הזמנת קארוו', 'אישור הזמנות מפעל': 'אישור הזמנות (כל ה־3)', 'ניהול עובדים': 'עובדים' };
+               'מנות ומחירים': 'מנות ומחירים', 'הדפסה': 'הדפסת תפריטים', 'הזמנה יומית': 'הזמנה יומית', 'הזמנת סלטים': 'הזמנת סלטים', 'הזמנת קארוו': 'הזמנת קארוו', 'אישור הזמנות מפעל': 'אישור הזמנות (כל ה־3)', 'ניהול עובדים': 'עובדים' , 'השמדות': 'השמדות (מה חזר)'};
   function loadStaff() {
     return call('getStaff', S.token).then(function (r) { S.staff = r; if (S.view === 'viewStaff') renderStaff(); })
       .catch(function (e) { $('wList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
@@ -2932,7 +2966,7 @@ window.KARVE_APP = true;
   // Yoel: "ring and buzz the phone every hour from 9 till 1 o'clock, till the order is given. Only the manager, me, can
   // shut down this option." The home screen shows today's orders that are not sent yet (red); a tap opens the order.
   // The phone rings by itself (the app on the phone gets a push and shows a notification with sound + buzz).
-  var ALARMK = { daily: 'הזמנה יומית', salads: 'הזמנת סלטים', karve: 'הזמנת קארוו' };
+  var ALARMK = { daily: 'הזמנה יומית', salads: 'הזמנת סלטים', karve: 'הזמנת קארוו', ret_daily: 'השמדות אוכל', ret_salads: 'השמדות סלטים' };
   function pushOk() { return APP && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function authCache(t) {   // the app's service worker asks the server what to say – it needs the login
     if (!APP || !('caches' in window)) return;
@@ -2954,13 +2988,14 @@ window.KARVE_APP = true;
       }).then(function (sub) { return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }); });
     }).then(function (sub) { S.pushEp = sub.endpoint; return call('pushSave', S.token, sub.endpoint, devName()); });
   }
+  function alarmWho() { return factKeys().length > 0 || can('השמדות'); }
   function alarmBoot() {   // every start: keep this phone's address fresh (no question when it was allowed before)
-    if (!factKeys().length) return;
+    if (!alarmWho()) return;
     loadAlarm(true);
     if (pushOk() && Notification.permission === 'granted') pushSub(false).then(function () { loadAlarm(true); }).catch(function () {});
   }
   function loadAlarm(force) {
-    if (!S.token || !factKeys().length) return;
+    if (!S.token || !alarmWho()) return;
     if (!force && S.alarmAt && Date.now() - S.alarmAt < 120000) return;
     S.alarmAt = Date.now();
     call('getAlarm', S.token).then(function (a) {
@@ -2973,8 +3008,10 @@ window.KARVE_APP = true;
   function drawAlarm() {
     var a = S.alarm, el = $('homeAlarm');
     if (!el) return;
-    if (!a || !factKeys().length) { el.innerHTML = ''; return; }
+    if (!a || !alarmWho()) { el.innerHTML = ''; return; }
     var h = a.items.map(function (it, i) {
+      if (it.kind === 'ret') return '<div class="fcard alarm" data-ai="' + i + '"><div class="main"><div class="name">♻ ' + esc(ALARMK[it.key] || '') + ' · היום</div>' +
+        '<div class="sub">לרשום מה חזר השבוע · עד ' + esc(a.deadline) + (it.on === false ? ' · הצלצול כבוי' : '') + '</div></div><div class="side"><span class="pill no">לא נרשמו</span></div></div>';
       var st = it.state === 'waiting' ? ['wait', 'ממתינה לאישור'] : it.state === 'approved' ? ['yes', 'אושרה – לשלוח'] : it.state === 'missing' ? ['no', 'לא נפתחה'] : ['no', 'לא נשלחה'];
       return '<div class="fcard alarm" data-ai="' + i + '"><div class="main"><div class="name">⏰ ' + esc(ALARMK[it.key] || '') + ' · ' + esc(it.day) + ' ' + esc(it.dm) + '</div>' +
         '<div class="sub">מועד אחרון: היום ' + esc(a.deadline) + (it.who ? ' · ' + esc(it.who) : '') + (it.on === false ? ' · הצלצול כבוי' : '') + '</div></div>' +
@@ -2986,6 +3023,7 @@ window.KARVE_APP = true;
   }
   function openAlarm(it) {
     if (!it) return;
+    if (it.kind === 'ret') { S.rKey = it.src; show('viewReturns'); return; }
     S.fKey = it.key; show('viewFactory');
     if (it.state !== 'missing') openFact(it.key, it.tab);
   }
@@ -3006,8 +3044,8 @@ window.KARVE_APP = true;
     (a.phones || []).forEach(function (n) { ph[n] = (ph[n] || 0) + 1; });
     var phones = Object.keys(ph).map(function (n) { return n + (ph[n] > 1 ? ' (' + ph[n] + ')' : ''); }).join(' · ');
     el.innerHTML = '<div class="aset"><div class="name">⏰ צלצול להזמנות</div>' +
-      '<div class="sub">ביום של מועד אחרון: כל שעה, ועוד פעם לפני הסגירה, עד שההזמנה נשלחת. רק אתה משנה את זה.</div>' +
-      '<div class="achips">' + ['daily', 'salads', 'karve'].map(function (k) { return '<button class="chip' + (c.on[k] ? ' on' : '') + '" data-ak="' + k + '">' + ALARMK[k] + '</button>'; }).join('') + '</div>' +
+      '<div class="sub">ביום של מועד אחרון: כל שעה, ועוד פעם לפני הסגירה, עד שההזמנה נשלחת. השמדות: ביום ראשון, עד שהרשימה של השבוע נרשמת. רק אתה משנה את זה.</div>' +
+      '<div class="achips">' + ['daily', 'salads', 'karve', 'ret_daily', 'ret_salads'].map(function (k) { return '<button class="chip' + (c.on[k] ? ' on' : '') + '" data-ak="' + k + '">' + ALARMK[k] + '</button>'; }).join('') + '</div>' +
       '<div class="cnt"><span class="lbl">משעה</span><button data-ah="from" data-d="-1">−</button><b class="num">' + c.from + ':00</b><button data-ah="from" data-d="1">+</button></div>' +
       '<div class="cnt"><span class="lbl">עד (המועד האחרון)</span><button data-ah="to" data-d="-1">−</button><b class="num">' + c.to + ':00</b><button data-ah="to" data-d="1">+</button></div>' +
       '<div class="sub">טלפונים עם צלצול: ' + (phones ? esc(phones) : 'עוד אין') + '</div>' +
@@ -3043,8 +3081,114 @@ window.KARVE_APP = true;
     };
     if (APP && 'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
       var m = e.data || {};
-      if (m.type === 'karve-alarm' && S.token) { loadAlarm(true); if (m.key && factKeys().indexOf(m.key) >= 0) { S.fKey = m.key; show('viewFactory'); } }
+      if (m.type === 'karve-alarm' && S.token) { loadAlarm(true); openRing(m.key); }
     });
+  }
+
+  function openRing(key) {   // a tap on the ring's notification: straight to what it is about
+    if (!key) return;
+    if (key.indexOf('ret_') === 0) { if (can('השמדות')) { S.rKey = key.slice(4); show('viewReturns'); } return; }
+    if (factKeys().indexOf(key) >= 0) { S.fKey = key; show('viewFactory'); }
+  }
+
+  // ---------- 27.12 modules: features built one by one (stock, shift tasks, …) plug in here ----------
+  // Each module calls mod({ name, tile(d) → {v, i, t, s} | null, views: ['viewX'], render(view), bind(), sheets: [['sheetId', 'backBtnId']],
+  //   dirty() → true when something is not saved, reset() on logout, icons: {key: 'svg path'} }).
+  var MODS = [];
+  function mod(m) { MODS.push(m); if (m.icons) Object.keys(m.icons).forEach(function (k) { HICON[k] = m.icons[k]; }); }
+  function modDirty() { return MODS.some(function (m) { return m.views && m.views.indexOf(S.view) >= 0 && m.dirty && m.dirty(); }); }
+  // ===== MODULES BEGIN =====
+  // ===== MODULES END =====
+
+  // ---------- 27.12 returns (השמדות) ----------
+  // Yoel: returns in the app. The worker counts what came back, + / – in the product's own unit, and saves. It goes into
+  // the same 'השמדות' tabs as today (ready food → the daily sheet, salads → the salads sheet), under today's date.
+  function rq(x) { var c = S.rCh[x.sku]; return c !== undefined ? c : x.q; }
+  function rStep(u) { return !u || /יח|מנה/.test(u) ? 1 : 0.5; }
+  function rDirty() { return !!S.ret && Object.keys(S.rCh || {}).some(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }); }
+  function rItem(sku) { return S.ret ? S.ret.items.filter(function (x) { return x.sku === sku; })[0] : null; }
+  function loadRet() {
+    var k = S.rKey, seq = S.rSeq = (S.rSeq || 0) + 1;
+    $('rList').innerHTML = '<div class="empty">טוען…</div>'; $('rInfo').textContent = ''; $('rBar').classList.add('hidden');
+    call('getReturns', S.token, k, '').then(function (r) { if (seq !== S.rSeq || S.rKey !== k) return; S.ret = r; S.rCh = {}; drawRet(); })
+      .catch(function (e) { if (seq === S.rSeq) $('rList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function renderReturns() {
+    if (!S.rKey) S.rKey = 'daily';
+    Array.prototype.forEach.call($('rSeg').children, function (b) { b.classList.toggle('on', b.getAttribute('data-rk') === S.rKey); });
+    if (!S.ret || S.ret.key !== S.rKey) { loadRet(); return; }
+    drawRet();
+  }
+  function rlineHtml(x) {
+    var q = rq(x), bits = [];
+    if (x.sku) bits.push('<span class="num">' + esc(x.sku) + '</span>');
+    if (x.unit) bits.push('<span>' + esc(x.unit) + '</span>');
+    if (x.brand) bits.push('<span>' + esc(x.brand) + '</span>');
+    if (x.arrived) bits.push('<span>הגיע <span class="num">' + qtxt(x.arrived) + '</span></span>');
+    if (x.shelf) bits.push('<span>במדף <span class="num">' + esc(x.shelf) + '</span></span>');
+    return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-rs="' + esc(x.sku) + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + '</div>' +
+      '<div class="sub">' + bits.join('') + '</div></div>' +
+      '<span class="qty' + (q ? ' has' : '') + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + qtxt(q) + '</b><button data-d="1" aria-label="עוד">+</button></span></div>';
+  }
+  function drawRet() {
+    var r = S.ret; if (!r) return;
+    var n = r.items.filter(function (x) { return rq(x) > 0; }).length;
+    $('rInfo').innerHTML = (r.key === 'daily' ? 'אוכל מוכן' : 'סלטים') + ' · רשימה של <b>היום ' + esc(r.dm) + '</b>' +
+      (r.key === 'daily' ? ' · מה שהגיע מ־' + esc(r.week.split('-').reverse().slice(0, 2).join('.')) : ' · משלוח ' + esc(r.tab || '')) +
+      (n ? ' · <b class="num">' + n + '</b> מוצרים נרשמו' : '');
+    var q = nrm(S.rQ || ''), list = r.items, extra = [];
+    if (q) {
+      var hit = function (x) { return nrm(x.name).indexOf(q) >= 0 || nrm(x.sku).indexOf(q) >= 0; };
+      list = r.items.filter(hit);
+      var have = {}; r.items.forEach(function (x) { have[x.sku] = 1; });
+      extra = r.all.filter(function (p) { return !have[p.sku] && hit(p); }).slice(0, 25);
+    }
+    $('rList').innerHTML = (list.map(rlineHtml).join('') || (q ? '' : '<div class="empty">לא הגיע כלום השבוע – אפשר לחפש מוצר למעלה</div>')) +
+      (extra.length ? '<div class="rmore">מוצרים שלא הגיעו השבוע</div>' + extra.map(function (p) { return rlineHtml({ sku: p.sku, name: p.name, unit: p.unit, brand: p.brand || '', arrived: 0, q: 0 }); }).join('') : '') +
+      (q && !list.length && !extra.length ? '<div class="empty">לא נמצא</div>' : '');
+    var ch = Object.keys(S.rCh).filter(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }).length;
+    $('rBar').classList.toggle('hidden', !ch);
+    $('rSave').textContent = 'שמירה (' + ch + ')';
+  }
+  function setRQ(sku, v) {
+    var x = rItem(sku);
+    if (!x) {   // a product from the search: it joins the list
+      var p = S.ret.all.filter(function (y) { return y.sku === sku; })[0]; if (!p) return;
+      x = { sku: p.sku, name: p.name, unit: p.unit, brand: p.brand || '', arrived: 0, q: 0 }; S.ret.items.push(x);
+    }
+    v = Math.max(0, Math.round(v * 100) / 100);
+    if (v === x.q) delete S.rCh[sku]; else S.rCh[sku] = v;
+    drawRet();
+  }
+  function saveRet() {
+    if (S.rBusy || !S.ret) return;
+    var lines = Object.keys(S.rCh).map(function (k) { return { sku: k, q: S.rCh[k] }; });
+    if (!lines.length) return;
+    S.rBusy = true; $('rSave').disabled = true;
+    call('saveReturns', S.token, S.ret.key, S.ret.iso, lines).then(function (r) {
+      S.ret = r; S.rCh = {}; drawRet(); toast('נשמר בגיליון ✔'); loadAlarm(true);
+    }).catch(function (e) { toast(e.message, true); }).then(function () { S.rBusy = false; $('rSave').disabled = false; });
+  }
+  function bindReturns() {
+    $('rSeg').onclick = function (e) {
+      var b = e.target.closest('[data-rk]'); if (!b || b.getAttribute('data-rk') === S.rKey) return;
+      if (rDirty() && !confirm('יש השמדות שלא נשמרו. לעבור בלי לשמור?')) return;
+      S.rKey = b.getAttribute('data-rk'); S.ret = null; S.rCh = {}; renderReturns();
+    };
+    $('rQ').oninput = function () { S.rQ = this.value; drawRet(); };
+    $('rList').onclick = function (e) {
+      var line = e.target.closest('[data-rs]'); if (!line || !S.ret) return;
+      var sku = line.getAttribute('data-rs'), x = rItem(sku) || S.ret.all.filter(function (y) { return y.sku === sku; })[0] || {};
+      var cur = rItem(sku) ? rq(rItem(sku)) : 0, d = e.target.getAttribute('data-d');
+      if (d) return setRQ(sku, cur + Number(d) * rStep(x.unit));
+      if (e.target.tagName === 'B') {
+        var v = prompt('כמה חזר – ' + (x.name || sku) + (x.unit ? ' (' + x.unit + ')' : ''), String(cur || '')); if (v == null) return;
+        v = v.trim() === '' ? 0 : Number(v.replace(',', '.'));
+        if (isNaN(v) || v < 0 || v > 9999) return toast('כמות לא תקינה', true);
+        setRQ(sku, v);
+      }
+    };
+    $('rSave').onclick = saveRet;
   }
 
   // ---------- the phone's back button (26.12) ----------
@@ -3067,6 +3211,8 @@ window.KARVE_APP = true;
         return;
       }
     }
+    if (S.view === 'viewReturns' && rDirty() && !confirm('יש השמדות שלא נשמרו. לצאת בלי לשמור?')) { navPush('view'); return; }
+    if (modDirty() && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) { navPush('view'); return; }
     if (S.view && S.view !== 'viewHome') { NAV.popHome = true; show('viewHome'); }
   }
   function bindNav() {
@@ -3089,7 +3235,7 @@ window.KARVE_APP = true;
   function bind() {
     $('logoutBtn').onclick = function () { logout(false); };
     $('refreshBtn').onclick = function () { refresh().then(function () { toast('עודכן'); }); };
-    $('homeBtn').onclick = function () { show('viewHome'); };
+    $('homeBtn').onclick = function () { if (S.view === 'viewReturns' && rDirty() && !confirm('יש השמדות שלא נשמרו. לצאת בלי לשמור?')) return; if (modDirty() && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return; show('viewHome'); };
     Array.prototype.forEach.call(document.querySelectorAll('.dmode'), function (x) { x.onclick = function (e) { var b = e.target.closest('[data-dv]'); if (b && S.view !== b.getAttribute('data-dv')) show(b.getAttribute('data-dv')); }; });
     $('homeGrid').onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; if (b.getAttribute('data-fk')) S.fKey = b.getAttribute('data-fk'); show(b.getAttribute('data-go')); };
     Array.prototype.forEach.call(document.querySelectorAll('#app .brand-mini'), function (x) { x.onclick = function () { show('viewHome'); }; });
@@ -3158,7 +3304,9 @@ window.KARVE_APP = true;
     });
     $('fVan').onchange = function () { S.edit.d.van = this.checked; updateSave(); };
     $('saveBtn').onclick = save;
-    bindOrders(); bindFactory(); bindStaff(); bindHist(); bindAlarm(); bindNav();
+    bindOrders(); bindFactory(); bindStaff(); bindHist(); bindAlarm(); bindReturns();
+    MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { SHEETS.unshift(x); }); if (m.bind) m.bind(); });
+    bindNav();
   }
 
   buildKeypad(); bind();
