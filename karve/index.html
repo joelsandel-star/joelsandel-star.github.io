@@ -788,6 +788,26 @@ nav.bottom{display:none}
 .fhist .hb b{font-size:15px;color:var(--ink);font-weight:800}
 .fhist .hb.z{background:transparent;border-style:dashed}
 .fhist .hb.z b{color:#bdb5a2;font-weight:400}
+.fline .main,.fline .fhist{cursor:pointer}
+.fline .name .hico svg{width:13px;height:13px;color:var(--muted);vertical-align:-1px;margin-inline-start:6px}
+#histSheet{z-index:25}
+.hsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.hsum div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.hsum span{display:block;font-size:12px;color:var(--muted)}
+.hsum b{display:block;font-size:24px;font-weight:800;line-height:1.2}
+.hsum small{display:block;font-size:11.5px;color:var(--muted)}
+.hsum .hret b{color:var(--red)}
+.hsum div{display:block}
+.hlist{gap:6px}
+.hrow{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-inline-start:5px solid var(--ok);border-radius:12px;padding:9px 10px}
+.hrow.ret{border-inline-start-color:var(--red);background:#fff8f7}
+.hrow .hd{min-width:64px;font-size:14px;color:var(--muted)}
+.hrow .hd b{color:var(--ink)}
+.hrow .main{flex:1;min-width:0}
+.hrow .name{font-weight:700;font-size:15px}
+.hrow .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hrow .hq{font-size:21px;font-weight:800;min-width:44px;text-align:center}
+.hrow.ret .hq{color:var(--red)}
 </style>
 
 </head>
@@ -1038,6 +1058,20 @@ nav.bottom{display:none}
     <div class="savebar two" id="feBar"></div>
   </section>
 
+  <!-- one product's history: every order and every return we have (26.12) -->
+  <section id="histSheet" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="hsBack">→ חזרה</button>
+        <span class="muted" id="hsSrc"></span>
+      </div>
+      <div id="hsHead"></div>
+      <div class="chips scroll" id="hsFilter"></div>
+      <div id="hsList" class="list hlist"></div>
+      <div class="spacer"></div>
+    </div>
+  </section>
+
   <!-- one worker (26.12) -->
   <section id="staffEdit" class="sheet hidden" aria-modal="true">
     <div class="sheet-inner">
@@ -1162,7 +1196,7 @@ window.KARVE_APP = true;
     S.token = null; S.user = null; S.data = null; S.view = null; S.pickStation = ''; S.edit = null; S.print = null; S.catOpen = ''; store('karve_t', null); store('karve_d', null);
     $('app').classList.add('hidden'); $('card').classList.add('hidden'); $('login').classList.remove('hidden');
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
-    ['orderView', 'orderEdit', 'factEdit', 'staffEdit'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip();
+    ['orderView', 'orderEdit', 'factEdit', 'staffEdit', 'histSheet'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip();
     S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null;
   }
 
@@ -2605,7 +2639,7 @@ window.KARVE_APP = true;
     if (x.shelf) bits.push('<span>במדף <span class="num">' + esc(x.shelf) + '</span></span>');
     if (x.ret) bits.push('<span class="red">השמדות <span class="num">' + esc(x.ret) + '</span></span>');
     if (x.sug !== '' && x.sug !== '0') bits.push(edit && Number(x.sug) !== q ? '<button class="sug" data-sug="' + x.r + '">הצעה ' + esc(x.sug) + '</button>' : '<span>הצעה <span class="num">' + esc(x.sug) + '</span></span>');
-    return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-r="' + x.r + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + '</div>' +
+    return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-r="' + x.r + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + HCLOCK + '</div>' +
       '<div class="sub">' + bits.join('') + '</div>' +
       (note ? '<div class="fnote">✎ ' + esc(note) + '</div>' : '') +
       (edit && o.hasNote && (q > 0 || note) ? '<button class="nbtn" data-note="' + x.r + '">' + (note ? 'שינוי הערה' : 'הערה למפעל') + '</button>' : '') + '</div>' +
@@ -2672,7 +2706,11 @@ window.KARVE_APP = true;
       var t = $('fsec' + b.getAttribute('data-fs')); if (t) $('factEdit').scrollTop += t.getBoundingClientRect().top - 8;
     };
     $('feList').onclick = function (e) {
-      var F = S.fact; if (!F || !F.o || !fEditable()) return;
+      var F = S.fact; if (!F || !F.o) return;
+      // tap the product (its name or the past-order boxes): all its history
+      var ln = e.target.closest('.fline');
+      if (ln && !e.target.closest('button') && (e.target.closest('.main') || e.target.closest('.fhist'))) return openHist(fRow(Number(ln.getAttribute('data-r'))));
+      if (!fEditable()) return;
       var sg = e.target.closest('[data-sug]'); if (sg) { var y = fRow(Number(sg.getAttribute('data-sug'))); return setFQ(y, Number(y.sug) || 0); }
       var nb = e.target.closest('[data-note]');
       if (nb) {
@@ -2694,6 +2732,57 @@ window.KARVE_APP = true;
       if (e.target.closest('#feSend')) factSave('send');
       if (e.target.closest('#feOk')) factSave('ok');
     };
+  }
+
+  // ---------- one product's history (26.12) ----------
+  // Yoel: "when I click on the item it should give me all the history we have – the orders and the returns". Not on the front.
+  var HCLOCK = '<span class="hico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>';
+  var HMON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  var HDAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  function hDay(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+  function openHist(x) {
+    if (!x) return;
+    var H = S.hist = { x: x, key: S.fact.key, r: null, f: 'all' };
+    $('hsSrc').textContent = 'היסטוריה';
+    $('hsHead').innerHTML = '<div class="fhead"><h2>' + esc(x.name || x.sku) + '</h2></div>';
+    $('hsFilter').innerHTML = ''; $('hsList').innerHTML = '<div class="empty">אוסף את כל ההזמנות וההשמדות…</div>';
+    $('histSheet').classList.remove('hidden'); $('histSheet').scrollTop = 0;
+    call('getItemHistory', S.token, H.key, x.sku, x.name).then(function (r) { if (S.hist !== H) return; H.r = r; drawHist(); })
+      .catch(function (e) { if (S.hist === H) $('hsList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function drawHist() {
+    var H = S.hist, r = H.r, x = H.x, E = r.entries, now = new Date(), d30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+    var add = function (a, e) { return a + e.q; };
+    var o = E.filter(function (e) { return e.t === 'o'; }), rt = E.filter(function (e) { return e.t === 'r'; });
+    var o30 = o.filter(function (e) { var d = hDay(e.d); return d && d >= d30; }), r30 = rt.filter(function (e) { var d = hDay(e.d); return d && d >= d30; });
+    var so = o30.reduce(add, 0), sr = r30.reduce(add, 0), last = o[0], ld = last && hDay(last.d);
+    $('hsHead').innerHTML = '<div class="fhead"><h2>' + esc(x.name || x.sku) + '</h2><div class="facts">' +
+      (x.sku ? '<span class="num">' + esc(x.sku) + '</span>' : '') + (x.unit ? '<span>' + esc(x.unit) + '</span>' : '') +
+      (r.old.length ? '<span>קודים קודמים: <span class="num">' + esc(r.old.join(' · ')) + '</span></span>' : '') + '</div></div>' +
+      '<div class="hsum"><div><span>הוזמן ב־30 יום</span><b class="num">' + qtxt(so) + '</b><small>' + o30.length + ' הזמנות</small></div>' +
+      '<div class="hret"><span>חזר ב־30 יום</span><b class="num">' + qtxt(sr) + '</b><small>' + (so && sr ? Math.round(sr / so * 100) + '% ממה שהוזמן' : r30.length ? r30.length + ' השמדות' : 'בלי השמדות') + '</small></div>' +
+      '<div><span>הזמנה אחרונה</span><b class="num">' + (last ? qtxt(last.q) : '–') + '</b><small>' + (ld ? HDAY[ld.getDay()] + ' ' + ld.getDate() + '.' + (ld.getMonth() + 1) : 'אין') + '</small></div></div>';
+    $('hsFilter').innerHTML = [['all', 'הכול', E.length], ['o', 'הזמנות', o.length], ['r', 'השמדות', rt.length]].map(function (f) {
+      return '<button class="chip' + (H.f === f[0] ? ' on' : '') + '" data-hf="' + f[0] + '">' + f[1] + ' <span class="num">' + f[2] + '</span></button>';
+    }).join('');
+    var list = H.f === 'all' ? E : H.f === 'o' ? o : rt, mon = '', h = '';
+    list.forEach(function (e) {
+      var d = hDay(e.d), m = d ? d.getFullYear() + '-' + d.getMonth() : '';
+      if (m !== mon) { mon = m; h += '<div class="sec-title">' + (d ? HMON[d.getMonth()] + ' ' + d.getFullYear() : 'בלי תאריך') + '</div>'; }
+      var extra = [];
+      if (e.t === 'r' && e.of) extra.push('מתוך ' + e.of + (e.p ? ' · ' + e.p : ''));
+      if (e.c && x.sku && e.c !== x.sku) extra.push('בקוד הקודם ' + e.c);
+      if (e.n) extra.push(e.n);
+      h += '<div class="hrow' + (e.t === 'r' ? ' ret' : '') + '"><div class="hd">' + (d ? HDAY[d.getDay()] + ' <b class="num">' + d.getDate() + '.' + (d.getMonth() + 1) + '</b>' : '') + '</div>' +
+        '<div class="main"><div class="name">' + (e.t === 'r' ? 'השמדה' : 'הזמנה') + ' <span class="muted">· ' + esc(e.s) + '</span></div>' +
+        (extra.length ? '<div class="sub">' + esc(extra.join(' · ')) + '</div>' : '') + '</div><b class="hq num">' + qtxt(e.q) + '</b></div>';
+    });
+    if (r.more) h += '<div class="empty">ועוד ' + r.more + ' ישנים יותר</div>';
+    $('hsList').innerHTML = h || '<div class="empty">' + (E.length ? 'אין כאן' : 'אין היסטוריה למוצר הזה בגיליונות') + '</div>';
+  }
+  function bindHist() {
+    $('hsBack').onclick = function () { $('histSheet').classList.add('hidden'); S.hist = null; };
+    $('hsFilter').onclick = function (e) { var b = e.target.closest('[data-hf]'); if (!b || !S.hist || !S.hist.r) return; S.hist.f = b.getAttribute('data-hf'); drawHist(); };
   }
 
   // ---------- workers (26.12) ----------
@@ -2853,7 +2942,7 @@ window.KARVE_APP = true;
     });
     $('fVan').onchange = function () { S.edit.d.van = this.checked; updateSave(); };
     $('saveBtn').onclick = save;
-    bindOrders(); bindFactory(); bindStaff();
+    bindOrders(); bindFactory(); bindStaff(); bindHist();
   }
 
   buildKeypad(); bind();
