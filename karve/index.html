@@ -832,7 +832,10 @@ nav.bottom{display:none}
 .rinfo{font-size:13.5px;color:var(--muted);margin:2px 2px 10px;line-height:1.45}
 .rinfo b{color:var(--ink)}
 #rSeg{margin-bottom:8px}
-#rSeg button.on{background:var(--green);color:var(--cream)}
+#rSeg button.on,#rLoc button.on{background:var(--green);color:var(--cream)}
+#rLoc{margin-bottom:8px}
+.rmail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rmail .ok{color:var(--ok);font-weight:700}
 #viewReturns .savebar{display:flex;justify-content:center}
 #viewReturns .savebar.hidden{display:none}
 #viewReturns .savebar .primary.big{flex:1;max-width:520px;margin:0}
@@ -1083,7 +1086,8 @@ nav.bottom{display:none}
     <!-- 27.12 – returns (השמדות): what came back at the end of the week -->
     <main id="viewReturns" class="view hidden">
       <div class="out-head"><h2>השמדות</h2></div>
-      <div class="seg two" id="rSeg"><button data-rk="daily">🍲 אוכל מוכן</button><button data-rk="salads">🥗 סלטים</button></div>
+      <div class="seg two" id="rLoc"><button data-rl="kardo">קרדו דלי</button><button data-rl="karve">קארוו</button></div>
+      <div class="seg two hidden" id="rSeg"><button data-rk="daily">🍲 אוכל מוכן</button><button data-rk="salads">🥗 סלטים</button></div>
       <div class="rinfo" id="rInfo"></div>
       <div class="searchbar"><input id="rQ" type="search" placeholder="מוצר שלא ברשימה – שם או מק״ט" autocomplete="off"></div>
       <div id="rList" class="list flist"></div>
@@ -1698,6 +1702,7 @@ window.KARVE_APP = true;
   };
   function hsvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + HICON[k] + '"/></svg>'; }
   function renderHome() {
+    S.rFresh = true;   // the next visit to השמדות starts by choosing the location
     var d = S.data, T = [];
     var ordersOk = can('הזמנות – הכנה') || can('הזמנות – פתיחה ועריכה'), fks = factKeys(), factOk = fks.length > 0;
     if (ordersOk && !S.orders && S.ordersKind == null && !S.oLoading) { S.oLoading = 1; loadOrders('recent').then(function () { S.oLoading = 0; }); }
@@ -1722,7 +1727,7 @@ window.KARVE_APP = true;
       var wait = S.fTabs ? S.fTabs.tabs.filter(function (t) { return t.key === k && fWaiting(t) && !fFinal(t); }).length : 0;
       T.push({ v: 'viewFactory', fk: k, i: 'factory', t: FTILE[k][0], s: FTILE[k][1] + (wait ? ' · <span class="cnt"><span class="num">' + wait + '</span> ' + (wait > 1 ? 'ממתינות' : 'ממתינה') + ' לאישור</span>' : '') });
     });
-    if (can('השמדות')) T.push({ v: 'viewReturns', i: 'ret', t: 'השמדות', s: 'מה חזר בסוף השבוע · אוכל וסלטים' });
+    if (can('השמדות')) T.push({ v: 'viewReturns', i: 'ret', t: 'השמדות', s: 'מה חזר בסוף השבוע · קרדו דלי וקארוו' });
     MODS.forEach(function (m) { if (!m.tile) return; try { var x = m.tile(d); if (x) T.push(x); } catch (e) {} });
     if (can('הדפסה')) T.push({ v: 'viewPrint', i: 'print', t: 'הדפסת תפריטים', s: "א׳–ד׳ · ה׳–ו׳ · 9x13 · פלטות" });
     if (can('ניהול עובדים')) T.push({ v: 'viewStaff', i: 'staff', t: 'עובדים', s: 'קוד, עמדות וכפתורים לכל עובד' + (d.user.manager ? ' · ⏰ צלצול להזמנות' : '') });
@@ -3427,7 +3432,7 @@ window.KARVE_APP = true;
   }
   function openAlarm(it) {
     if (!it) return;
-    if (it.kind === 'ret') { S.rKey = it.src; show('viewReturns'); return; }
+    if (it.kind === 'ret') { S.rKey = it.src; S.rLoc = it.src === 'karve' ? 'karve' : 'kardo'; S.rFresh = false; S.ret = null; show('viewReturns'); return; }
     S.fKey = it.key; show('viewFactory');
     if (it.state !== 'missing') openFact(it.key, it.tab);
   }
@@ -3493,7 +3498,7 @@ window.KARVE_APP = true;
     if (!key) return;
     if ((S.view === 'viewReturns' && rDirty() || modDirty()) && !confirm('יש שינויים שלא נשמרו. לעבור בלי לשמור?')) return;
     MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { if ($(x[0]) && !$(x[0]).classList.contains('hidden')) $(x[0]).classList.add('hidden'); }); });
-    if (key.indexOf('ret_') === 0) { if (can('השמדות')) { S.rKey = key.slice(4); show('viewReturns'); } return; }
+    if (key.indexOf('ret_') === 0) { if (can('השמדות')) { S.rKey = key.slice(4); S.rLoc = S.rKey === 'karve' ? 'karve' : 'kardo'; S.rFresh = false; S.ret = null; show('viewReturns'); } return; }
     if (factKeys().indexOf(key) >= 0) { S.fKey = key; show('viewFactory'); }
   }
 
@@ -5294,11 +5299,40 @@ window.KARVE_APP = true;
     call('getReturns', S.token, k, '').then(function (r) { if (seq !== S.rSeq || S.rKey !== k) return; S.ret = r; S.rCh = {}; drawRet(); })
       .catch(function (e) { if (seq === S.rSeq) $('rList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
   }
+  // Yoel 27.12: two locations – first the location (קרדו דלי: ready food / salads · קארוו: its weekly order), then the list,
+  // and after saving, the same list goes to Yael by email
   function renderReturns() {
-    if (!S.rKey) S.rKey = 'daily';
+    if (S.rFresh) { S.rFresh = false; S.rLoc = null; S.ret = null; S.rCh = {}; S.rQ = ''; $('rQ').value = ''; }   // every visit starts by choosing the location
+    Array.prototype.forEach.call($('rLoc').children, function (b) { b.classList.toggle('on', b.getAttribute('data-rl') === S.rLoc); });
+    $('rSeg').classList.toggle('hidden', S.rLoc !== 'kardo');
+    $('rQ').parentNode.classList.toggle('hidden', !S.rLoc);
+    if (!S.rLoc) {
+      $('rInfo').innerHTML = ''; $('rBar').classList.add('hidden');
+      $('rList').innerHTML = '<div class="empty">באיזה מיקום? בוחרים למעלה: קרדו דלי או קארוו</div>';
+      return;
+    }
+    if (S.rLoc === 'karve') S.rKey = 'karve'; else if (S.rKey !== 'salads') S.rKey = 'daily';
     Array.prototype.forEach.call($('rSeg').children, function (b) { b.classList.toggle('on', b.getAttribute('data-rk') === S.rKey); });
     if (!S.ret || S.ret.key !== S.rKey) { loadRet(); return; }
     drawRet();
+  }
+  function rLocName(k) { return k === 'karve' ? 'קארוו' : 'קרדו דלי'; }
+  function rKind(k) { return k === 'salads' ? 'סלטים' : k === 'karve' ? 'אוכל' : 'אוכל מוכן'; }
+  function rMailHtml(r, ch) {   // after saving: send the same list to Yael
+    if (!r.saved || ch) return '';
+    var m = r.mailed;
+    return '<div class="rmail">' + (m ? '<span class="ok">✓ נשלח ליעל ' + esc(m.at) + '</span><button class="chip" id="rMail">לשלוח שוב</button>'
+      : '<button class="chip on" id="rMail">📧 שליחה ליעל (' + r.saved + ')</button>') + '</div>';
+  }
+  function sendRet() {
+    var r = S.ret; if (!r || S.rMailBusy) return;
+    if (rDirty()) return toast('קודם שומרים', true);
+    if (!confirm('לשלוח ליעל את רשימת ההשמדות?\n' + rLocName(r.key) + ' – ' + rKind(r.key) + ' · ' + r.dm + ' · ' + r.saved + ' מוצרים' + (r.mailed ? '\n(כבר נשלחה ב־' + r.mailed.at + ' – תישלח רשימה מעודכנת)' : ''))) return;
+    S.rMailBusy = true; if ($('rMail')) $('rMail').disabled = true;
+    call('sendReturns', S.token, r.key, r.iso).then(function (m) {
+      if (S.ret === r) { r.mailed = m; drawRet(); }
+      toast('נשלח ליעל ✔');
+    }).catch(function (e) { toast(e.message, true); if ($('rMail')) $('rMail').disabled = false; }).then(function () { S.rMailBusy = false; });
   }
   function rlineHtml(x) {
     var q = rq(x), bits = [];
@@ -5314,9 +5348,10 @@ window.KARVE_APP = true;
   function drawRet() {
     var r = S.ret; if (!r) return;
     var n = r.items.filter(function (x) { return rq(x) > 0; }).length;
-    $('rInfo').innerHTML = (r.key === 'daily' ? 'אוכל מוכן' : 'סלטים') + ' · רשימה של <b>היום ' + esc(r.dm) + '</b>' +
-      (r.key === 'daily' ? ' · מה שהגיע מ־' + esc(r.week.split('-').reverse().slice(0, 2).join('.')) : ' · משלוח ' + esc(r.tab || '')) +
-      (n ? ' · <b class="num">' + n + '</b> מוצרים נרשמו' : '');
+    var chN = Object.keys(S.rCh).filter(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }).length;
+    $('rInfo').innerHTML = '<b>' + rLocName(r.key) + '</b> · ' + rKind(r.key) + ' · רשימה של <b>היום ' + esc(r.dm) + '</b>' +
+      (r.key !== 'salads' ? ' · מה שהגיע מ־' + esc(r.week.split('-').reverse().slice(0, 2).join('.')) : ' · משלוח ' + esc(r.tab || '')) +
+      (n ? ' · <b class="num">' + n + '</b> מוצרים נרשמו' : '') + rMailHtml(r, chN);
     var q = nrm(S.rQ || ''), list = r.items, extra = [];
     if (q) {
       var hit = function (x) { return nrm(x.name).indexOf(q) >= 0 || nrm(x.sku).indexOf(q) >= 0; };
@@ -5332,6 +5367,7 @@ window.KARVE_APP = true;
     $('rSave').textContent = 'שמירה (' + ch + ')';
   }
   function setRQ(sku, v) {
+    if (S.rBusy) return toast('שומר… רגע');   // a tap during the save would be wiped by its answer
     var x = rItem(sku);
     if (!x) {   // a product from the search: it joins the list
       var p = S.ret.all.filter(function (y) { return y.sku === sku; })[0]; if (!p) return;
@@ -5351,6 +5387,12 @@ window.KARVE_APP = true;
     }).catch(function (e) { toast(e.message, true); }).then(function () { S.rBusy = false; $('rSave').disabled = false; });
   }
   function bindReturns() {
+    $('rLoc').onclick = function (e) {
+      var b = e.target.closest('[data-rl]'); if (!b || b.getAttribute('data-rl') === S.rLoc) return;
+      if (rDirty() && !confirm('יש השמדות שלא נשמרו. לעבור בלי לשמור?')) return;
+      S.rLoc = b.getAttribute('data-rl'); S.ret = null; S.rCh = {}; renderReturns();
+    };
+    $('rInfo').onclick = function (e) { if (e.target.closest('#rMail')) sendRet(); };
     $('rSeg').onclick = function (e) {
       var b = e.target.closest('[data-rk]'); if (!b || b.getAttribute('data-rk') === S.rKey) return;
       if (rDirty() && !confirm('יש השמדות שלא נשמרו. לעבור בלי לשמור?')) return;
