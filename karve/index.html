@@ -832,11 +832,139 @@ nav.bottom{display:none}
 .rinfo{font-size:13.5px;color:var(--muted);margin:2px 2px 10px;line-height:1.45}
 .rinfo b{color:var(--ink)}
 #rSeg{margin-bottom:8px}
+#rSeg button.on{background:var(--green);color:var(--cream)}
 #viewReturns .savebar{display:flex;justify-content:center}
 #viewReturns .savebar.hidden{display:none}
 #viewReturns .savebar .primary.big{flex:1;max-width:520px;margin:0}
 .rmore{font-size:13px;color:var(--muted);margin:10px 2px 4px}
 /* ===== MODULES BEGIN ===== */
+/* — module: boards — */
+/* 27.12 boards to prepare – a day = a green title like the station title; a board = .fline with its count on the side */
+.bdday{font-size:17px;font-weight:800;color:var(--green);margin:14px 2px 0}
+#bdList > .bdday:first-child{margin-top:0}
+.bdline .fq{font-size:20px;font-weight:800;color:var(--green)}
+.bdline.ready{opacity:.6}
+.bdok{color:var(--ok);font-weight:700}
+.bdnote{display:block;margin-top:8px;font-size:13px}
+/* — module: meatlog — */
+/* 27.12 meat log – the big live number (real pickup / yield), like Yoel's "Injection Pickup Check" */
+.mread{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.mread .lbl{flex:1 1 100%;font-size:13px;color:var(--muted)}
+.mread b{font-size:44px;font-weight:800;line-height:1.05;color:var(--green)}
+.mread small{flex:1 1 100%;font-size:13px;color:var(--muted)}
+.mread small .num{color:var(--ink);font-weight:700}
+.mread small.red,.mread small.red .num{color:var(--red)}
+.mnew .htile{min-height:0;padding:10px 12px;gap:2px}
+.mhint{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0 2px 2px}
+.mhint span{flex:1;min-width:0}
+#meatEdit .review .chip{margin-inline-start:6px}
+.mst{flex-wrap:nowrap;gap:6px}
+.mst .chip{flex:1 1 auto;padding:7px 4px;text-align:center}
+.mdate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.mdate input{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px 8px;font-size:15px;color:var(--ink)}
+/* — module: photos — */
+/* 27.12 תמונות חסרות – the two-way switch shows which list is open (same look as the order type switch) */
+#phSeg button.on{background:var(--green);color:var(--cream)}
+/* — module: quote — */
+/* 27.12 – price quotes (הצעת מחיר): only what no existing class covers */
+/* the editor */
+.qacts{margin-top:10px}
+.qdone{align-self:center;font-weight:700;color:var(--ok);font-size:14px}
+.qppl{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.qppl .qty{height:46px;align-self:stretch;justify-content:space-between}
+.qppl .qty button{height:46px}
+#qeDisp button.on,#qeDlv button.on{background:var(--green);color:var(--cream)}
+.qline{margin:6px 4px 0;font-size:14px;color:var(--muted)}
+.qline b{color:var(--ink)}
+.qdlv{margin-top:10px}
+.qdlv label.w2{flex:2}
+.qdlv input.bad{border-color:var(--red)}
+.qvan{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px;color:var(--muted)}
+.qvan span{flex:1;min-width:0}
+.qvan .chip{color:var(--green);font-weight:700}
+.qvan .qdone{flex:0 0 auto}
+.qdisc{margin-top:10px;cursor:pointer}
+.qsum{display:flex;flex-direction:column;gap:2px;margin-top:12px;padding:0 4px;font-size:14px;color:var(--muted)}
+.qsum>div{display:flex;justify-content:space-between}
+.qsum b{color:var(--ink);font-weight:700}
+.qsum .off b{color:var(--red)}
+#qsList .qsv{font-size:18px;font-weight:800;min-width:56px;text-align:center;cursor:pointer}
+.qinner>#qpBrand{max-width:760px;margin-left:auto;margin-right:auto}
+
+/* the quote page (A4) – the order slip's head and boxes, then a priced table */
+.qslip .qpage{padding:11mm 12mm 9mm}
+.qmeta{grid-template-columns:repeat(3,1fr)}
+.qbody{flex:1;min-height:0;overflow:hidden;margin-top:5mm;font-size:calc(11pt * var(--f,1));display:flex;flex-direction:column}
+.qtbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.qtbl th{font-size:.8em;font-weight:700;color:#6f6a5e;text-align:right;padding:0 1.5mm 1.5mm;border-bottom:.6mm solid #1f5a2d}
+.qtbl td{padding:1.6mm 1.5mm;border-bottom:.2mm solid #e3dccb;vertical-align:middle;white-space:nowrap;overflow:hidden}
+.qtbl .nm{width:40%}
+.qtbl td.nm{font-weight:700}
+.qtbl .sz{width:24%}
+.qtbl td.sz{color:#4a443b;font-size:.9em}
+.qtbl .c{width:9%;text-align:center}
+.qtbl .m{width:13.5%;text-align:left}
+.qtbl td.m b{font-weight:800}
+.qtbl tr.dsp td{background:#faf7ef}
+.qtot{margin:4mm 0 0 0;align-self:flex-end;width:62%;display:flex;flex-direction:column;gap:1.2mm}
+.qtot>div{display:flex;justify-content:space-between;align-items:baseline;padding:0 1.5mm}
+.qtot>div span{color:#4a443b}
+.qtot>div b{font-weight:700}
+.qtot .qgrand{margin-top:1mm;padding:2.2mm 3mm;border-radius:2.5mm;background:#1f5a2d;color:#fff}
+.qtot .qgrand span{color:#fff;font-weight:700;font-size:1.05em}
+.qtot .qgrand b{font-size:1.45em;font-weight:800}
+.qnote{margin-top:4mm;border:.3mm solid #cfc6b0;border-radius:2.5mm;padding:2.2mm 3mm;font-size:.95em;white-space:pre-wrap}
+.qvalid{margin-top:3mm;font-size:.9em;color:#6f6a5e}
+.qfoot{display:flex;align-items:center;gap:4mm;margin-top:3mm;padding-top:2.5mm;border-top:.6mm solid #1f5a2d;font-size:10pt}
+.qcon{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:1.5mm 5mm;align-items:center}
+.qi{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}
+.qi .ic{width:4.4mm;height:4.4mm;color:#1f5a2d;flex:0 0 auto}
+.qpn{color:#6f6a5e}
+.qkos .pkosher{display:block;height:13mm;width:auto;max-width:none}
+/* Kardo Deli: its own logo and olive colour instead of Karve green */
+.qpage.kd .shl .plogo.kdlogo{height:12mm;width:calc(12mm*3.094);color:#33351F}
+.qpage.kd .sh,.qpage.kd .qfoot,.qpage.kd .qtbl th{border-color:#33351F}
+.qpage.kd .shno,.qpage.kd .qi .ic{color:#33351F}
+.qpage.kd .qtot .qgrand{background:#33351F}
+@media print{
+  body.qmode #app,body.qmode .sheet:not(#quotePrev),body.qmode .qinner>:not(.slpages){display:none!important}
+  body.qmode #quotePrev{display:block!important;position:static!important;overflow:visible!important;background:#fff!important}
+  body.qmode .qinner{padding:0!important;max-width:none!important}
+  body.qmode .slpages{zoom:1!important;padding:0!important}
+}
+/* — module: shelf — */
+/* 27.12 ספירת מדף – the two-way switch shows which count it is (same look as the order type switch) */
+#shMode button.on{background:var(--green);color:var(--cream)}
+/* — module: shift — */
+/* 27.12 shift tasks – the switch is green like the order's איסוף / משלוח switch; a task = .fline with a round tick */
+#sftWhen button.on,#sftEWhen button.on{background:var(--green);color:var(--cream)}
+#sftWhen button small{font-size:13px;font-weight:600;margin-inline-start:7px;opacity:.9}
+#sftWhen{margin-bottom:12px}
+#sftEWhen{margin-bottom:12px}
+.sftline{cursor:pointer;user-select:none;-webkit-user-select:none;min-height:56px}
+.sftline .ck{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:transparent}
+.sftline.has .ck{background:var(--green);border-color:var(--green);color:var(--cream)}
+.sftline.has .name{color:var(--muted)}
+.sftline.wait .ck{opacity:.5}
+.sftrow.off{opacity:.55}
+.sftrow .main{cursor:pointer}
+.sftrow .qty button:disabled{color:var(--line);cursor:default}
+.sftadd{display:flex;gap:8px;margin-top:12px}
+.sftadd input{flex:1;min-width:0}
+.sftadd .primary{flex:0 0 auto;height:48px;border-radius:14px}
+/* — module: stock — */
+/* 27.12 stock (מלאי): the action switch is green like the other switches; a bigger − / + in the item sheet */
+#stkmKind{margin-top:12px}
+#stkmKind button{font-size:16px;height:46px}
+#stkmKind button.on{background:var(--green);color:var(--cream)}
+.stkqty{display:flex;justify-content:center;margin-top:4px}
+.stkqty .qty button{width:64px;height:56px;font-size:28px}
+.stkqty .qty b{min-width:96px;font-size:26px;color:var(--ink)}
+#stkmAfter{text-align:center;font-size:15px;margin:12px 2px 14px;min-height:22px}
+#stkList .fgo b,#stklList .fgo b{font-size:19px}
+#stkList .hrow,#stklList .hrow{cursor:pointer}
+#stkList{margin-top:10px}
+#stkChips .chip.bad.on{color:#fff}
 /* ===== MODULES END ===== */
 </style>
 
@@ -963,6 +1091,67 @@ nav.bottom{display:none}
       <div class="savebar hidden" id="rBar"><button class="primary big" id="rSave">שמירה</button></div>
     </main>
     <!-- ===== MODULES-VIEWS BEGIN ===== -->
+<!-- module: boards -->
+    <!-- 27.12 – boards to prepare (פלטות להכנה): the boards in the open customer orders of the next 7 days -->
+    <main id="viewBoards" class="view hidden">
+      <div class="out-head"><h2>פלטות להכנה</h2></div>
+      <div id="bdList" class="list"></div>
+    </main>
+<!-- module: meatlog -->
+    <!-- 27.12 – meat production log (יומן בשר): Yoel's 'Meat production log' sheet from the phone -->
+    <main id="viewMeat" class="view hidden">
+      <div class="out-head"><h2>יומן בשר</h2></div>
+      <div class="rmore">אצווה חדשה</div>
+      <div class="hgrid mnew" id="mNew"></div>
+      <div id="mList" class="list"></div>
+    </main>
+<!-- module: photos -->
+    <!-- 27.12 – תמונות חסרות: dishes that still need a real photo + the list for the photo shoot -->
+    <main id="viewPhotos" class="view hidden">
+      <div class="out-head"><h2>תמונות חסרות</h2><button class="primary" id="phShare">📤 שליחת הרשימה</button></div>
+      <div class="seg two" id="phSeg"><button data-pt="need">📸 לצלם</button><button data-pt="skip">לא צריך</button></div>
+      <div class="searchbar"><input id="phQ" type="search" placeholder="חיפוש מנה" autocomplete="off"></div>
+      <div id="phList" class="list"></div>
+    </main>
+<!-- module: quote -->
+    <!-- 27.12 – price quotes (הצעת מחיר): events and Shabbos customers, a one-page PDF / picture for the customer -->
+    <main id="viewQuote" class="view hidden">
+      <div class="out-head">
+        <h2>הצעות מחיר</h2>
+        <span class="obtns"><button class="chip hidden" id="qSet">⚙ הגדרות</button><button class="primary" id="qNew">＋ הצעה חדשה</button></span>
+      </div>
+      <div class="searchbar"><input id="qQ" type="search" placeholder="חיפוש: מספר, שם או טלפון" autocomplete="off"></div>
+      <div class="chips scroll" id="qFilter"></div>
+      <div id="qList" class="list olist"></div>
+    </main>
+<!-- module: shelf -->
+    <!-- 27.12 – ספירת מדף: the salads shelf count → 'מלאי' and the 'במדף' column of the coming order -->
+    <main id="viewShelf" class="view hidden">
+      <div class="out-head"><h2>ספירת מדף</h2></div>
+      <div class="rinfo" id="shInfo"></div>
+      <div class="seg two" id="shMode"><button data-sm="full">כל המדף</button><button data-sm="part">ספירה חלקית</button></div>
+      <div class="rinfo" id="shHint"></div>
+      <div class="searchbar"><input id="shQ" type="search" placeholder="חיפוש – שם או מק״ט" autocomplete="off"></div>
+      <div class="chips scroll" id="shBrands"></div>
+      <div id="shList" class="list"></div>
+      <div class="spacer"></div>
+      <div class="savebar hidden" id="shBar"><button class="primary big" id="shSave">שמירה</button></div>
+    </main>
+<!-- module: shift -->
+    <!-- 27.12 – shift tasks (משימות משמרת): opening and closing tasks per station, ticked on the phone -->
+    <main id="viewShift" class="view hidden">
+      <div class="out-head"><h2>משימות משמרת</h2><button class="chip hidden" id="sftEditBtn">✏️ עריכה</button></div>
+      <div class="seg two" id="sftWhen"><button data-w="פתיחה">☀️ פתיחה</button><button data-w="סגירה">🌙 סגירה</button></div>
+      <div id="sftList" class="list"></div>
+    </main>
+<!-- module: stock -->
+    <!-- 27.12 – stock in several storages (מלאי): how much is where, receive / take / move / count, what is missing -->
+    <main id="viewStock" class="view hidden">
+      <div class="out-head"><h2>מלאי</h2><span class="obtns"><button class="chip" id="stkLogBtn">🕘 מי לקח מה</button><button class="primary hidden" id="stkNew">＋ פריט</button></span></div>
+      <div class="searchbar"><input id="stkQ" type="search" placeholder="חיפוש פריט" autocomplete="off"></div>
+      <div class="chips scroll" id="stkChips"></div>
+      <div id="stkList" class="list hlist"></div>
+    </main>
     <!-- ===== MODULES-VIEWS END ===== -->
 
     <!-- 26.12 – manage workers -->
@@ -1118,6 +1307,179 @@ nav.bottom{display:none}
   </section>
 
   <!-- ===== MODULES-SHEETS BEGIN ===== -->
+<!-- module: meatlog -->
+  <!-- 27.12 – one meat batch: weights and live pickup, stage, cooking and yield -->
+  <section id="meatEdit" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="meBack">→ חזרה</button>
+        <span class="muted" id="meInfo"></span>
+      </div>
+      <h2 id="meH"></h2>
+      <div id="meRec"></div>
+      <div id="meBody"></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="savebar"><button class="primary big" id="meSave">שמירה</button></div>
+  </section>
+<!-- module: quote -->
+  <!-- 27.12 – price quotes: settings (manager) -->
+  <section id="quoteSet" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="qsBack">→ חזרה</button>
+        <span class="muted">הצעות מחיר</span>
+      </div>
+      <h2>הגדרות</h2>
+      <div id="qsList" class="list flist"></div>
+    </div>
+  </section>
+
+  <!-- 27.12 – one quote: new / re-open / copy -->
+  <section id="quoteEdit" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="qeBack">→ חזרה</button>
+        <span class="muted" id="qeNo"></span>
+      </div>
+      <h2 id="qeH">הצעת מחיר חדשה</h2>
+      <div class="seg ost4 hidden" id="qeSt"></div>
+      <div class="oacts qacts hidden" id="qeActs"></div>
+      <h3>לקוח</h3>
+      <div class="form">
+        <label>שם<input id="qeName" autocomplete="off"></label>
+        <label>טלפון<input id="qePhone" type="tel" inputmode="tel" dir="ltr" autocomplete="off"></label>
+      </div>
+      <h3>האירוע</h3>
+      <div class="form orow2">
+        <label>תאריך<input id="qeDate" type="date"></label>
+        <div class="qppl"><span>סועדים</span><span class="qty" id="qePpl"><button data-d="-1" aria-label="פחות">−</button><b class="num">0</b><button data-d="1" aria-label="עוד">+</button></span></div>
+      </div>
+      <h3>פריטים</h3>
+      <div class="searchbar"><input id="qeQ" type="search" placeholder="חיפוש מנה – עברית או English" autocomplete="off"></div>
+      <div class="chips scroll" id="qeCats"></div>
+      <div id="qePick" class="list opick"></div>
+      <div class="oacts"><button class="chip" id="qeCustom">＋ פריט שלא ברשימה</button></div>
+      <h3 id="qeBasketH">בהצעה</h3>
+      <div id="qeBasket" class="list"></div>
+      <h3>חד פעמי ומשלוח</h3>
+      <div class="seg two" id="qeDisp"><button data-q="0">בלי חד פעמי</button><button data-q="1">עם חד פעמי</button></div>
+      <div class="qline hidden" id="qeDispL"></div>
+      <div class="seg two" id="qeDlv"><button data-t="איסוף">איסוף מהחנות</button><button data-t="משלוח">משלוח</button></div>
+      <div id="qeDlvBox" class="hidden">
+        <div class="form orow2 qdlv">
+          <label class="w2">כתובת<input id="qeAddr" autocomplete="off"></label>
+          <label>מחיר משלוח ₪<input id="qeDlvP" inputmode="decimal" dir="ltr" autocomplete="off"></label>
+        </div>
+        <div class="qvan hidden" id="qeVan"></div>
+      </div>
+      <div class="fline qdisc" id="qeDisc"><div class="main"><div class="name">הנחה</div><div class="sub" id="qeDiscV">אין</div></div><button class="chip" id="qeDiscB">＋ הנחה</button></div>
+      <div id="qeSum"></div>
+      <h3>הערה ללקוח</h3>
+      <div class="form"><textarea id="qeNote" rows="2" placeholder="תופיע בהצעה – למשל: כולל הגשה בכלים חד פעמיים"></textarea></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="savebar two">
+      <button class="primary big alt" id="qeSave">שמירה</button>
+      <button class="primary big" id="qeShow">📄 הצעה ללקוח</button>
+    </div>
+  </section>
+
+  <!-- 27.12 – the quote page for the customer: PDF / picture / print -->
+  <section id="quotePrev" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner slinner qinner">
+      <div class="sheet-top">
+        <button class="ghost back" id="qpBack">→ חזרה</button>
+        <span class="muted" id="qpInfo"></span>
+      </div>
+      <div class="chips wrap" id="qpBrand"></div>
+      <div class="pbar">
+        <span id="qpNote" class="muted"></span>
+        <span class="pbtns"><button class="primary" id="qpPdf" disabled>📄 PDF · שליחה / הדפסה</button></span>
+      </div>
+      <div id="qpMeasure" class="oslip slmeasure qslip" aria-hidden="true"></div>
+      <div id="qpPages" class="oslip slpages qslip"></div>
+    </div>
+  </section>
+<!-- module: shift -->
+  <!-- 27.12 – shift tasks: the list of one station (add, change, ▲▼, switch off) -->
+  <section id="sftEdit" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="sftBack">→ חזרה</button>
+        <span class="muted" id="sftEInfo"></span>
+      </div>
+      <h2>עריכת משימות</h2>
+      <div class="chips wrap" id="sftESt"></div>
+      <div class="seg two" id="sftEWhen"><button data-w="פתיחה">☀️ פתיחה</button><button data-w="סגירה">🌙 סגירה</button></div>
+      <div id="sftEList" class="list"></div>
+      <div class="sftadd searchbar"><input id="sftENew" type="text" maxlength="120" placeholder="משימה חדשה" autocomplete="off" enterkeyhint="done"><button class="primary" id="sftEAdd">＋ הוספה</button></div>
+      <div class="spacer"></div>
+    </div>
+  </section>
+<!-- module: stock -->
+  <!-- 27.12 stock: one item – receive / take / move / count -->
+  <section id="stkMove" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="stkmBack">→ חזרה</button>
+        <span class="obtns"><button class="chip" id="stkmLog">🕘 מי לקח</button><button class="chip hidden" id="stkmEdit">✎ עריכה</button></span>
+      </div>
+      <h2 id="stkmH"></h2>
+      <div class="rinfo" id="stkmInfo"></div>
+      <div class="seg" id="stkmKind"><button data-k="קבלה">קבלה</button><button data-k="הוצאה">הוצאה</button><button data-k="העברה">העברה</button><button data-k="ספירה">ספירה</button></div>
+      <h3 id="stkmFromH">מאיזה מחסן</h3>
+      <div class="chips wrap" id="stkmFrom"></div>
+      <div id="stkmToBox" class="hidden"><h3>לאן</h3><div class="chips wrap" id="stkmTo"></div></div>
+      <h3 id="stkmQH">כמה</h3>
+      <div class="stkqty"><span class="qty" id="stkmQty"><button data-d="-1" aria-label="פחות">−</button><b class="num" id="stkmNum">0</b><button data-d="1" aria-label="עוד">+</button></span></div>
+      <div class="rinfo" id="stkmAfter"></div>
+      <div class="form"><input id="stkmNote" maxlength="200" placeholder="הערה (לא חובה)" autocomplete="off"></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="savebar"><button class="primary big" id="stkmSave">שמירה</button></div>
+  </section>
+
+  <!-- 27.12 stock: add / change an item (מלאי – ניהול) -->
+  <section id="stkItem" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="stkiBack">→ חזרה</button>
+        <span class="muted" id="stkiInfo"></span>
+      </div>
+      <h2 id="stkiH">פריט חדש</h2>
+      <div class="form"><label>שם הפריט<input id="stkiName" maxlength="60" autocomplete="off"></label></div>
+      <h3>יחידה</h3>
+      <div class="chips wrap" id="stkiUnit"></div>
+      <h3>איפה שומרים</h3>
+      <div class="rinfo">מינימום: כשיש פחות – הפריט נצבע באדום. <b>0</b> = בלי התראה.</div>
+      <div id="stkiStores" class="list flist"></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="savebar"><button class="primary big" id="stkiSave">שמירה</button></div>
+  </section>
+
+  <!-- 27.12 stock: the storages (מלאי – ניהול) -->
+  <section id="stkStores" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top"><button class="ghost back" id="stksBack">→ חזרה</button><span class="muted">לחיצה על מחסן = שינוי שם</span></div>
+      <h2>מחסנים</h2>
+      <div id="stksList" class="list"></div>
+      <div class="spacer"></div>
+    </div>
+    <div class="savebar"><button class="primary big" id="stksAdd">＋ מחסן חדש</button></div>
+  </section>
+
+  <!-- 27.12 stock: who took what – the last 50 moves -->
+  <section id="stkLog" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top"><button class="ghost back" id="stklBack">→ חזרה</button><span class="muted" id="stklInfo"></span></div>
+      <h2>מי לקח מה</h2>
+      <div class="searchbar"><input id="stklQ" type="search" placeholder="סינון לפי פריט" autocomplete="off"></div>
+      <div id="stklList" class="list hlist"></div>
+      <div class="spacer"></div>
+    </div>
+  </section>
   <!-- ===== MODULES-SHEETS END ===== -->
 
   <!-- one worker (26.12) -->
@@ -1241,7 +1603,7 @@ window.KARVE_APP = true;
   }
   function logout(silent) {
     if (S.token && !silent) call('logout', S.token).catch(function () {});
-    authCache(null); S.alarm = null; S.alarmAt = 0; if ($('homeAlarm')) $('homeAlarm').innerHTML = ''; if ($('alarmSet')) $('alarmSet').innerHTML = '';
+    authCache(null); S.alarm = null; S.alarmAt = 0; store('karve_al', null); if ($('homeAlarm')) $('homeAlarm').innerHTML = ''; if ($('alarmSet')) $('alarmSet').innerHTML = '';
     S.token = null; S.user = null; S.data = null; S.view = null; S.pickStation = ''; S.edit = null; S.print = null; S.catOpen = ''; store('karve_t', null); store('karve_d', null);
     $('app').classList.add('hidden'); $('card').classList.add('hidden'); $('login').classList.remove('hidden');
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
@@ -1399,7 +1761,7 @@ window.KARVE_APP = true;
     var f = S.flags;
     if (f.out && d.avail !== 'נגמר') return false;
     if (f.noprice && !missingPrice(d)) return false;
-    if (f.nophoto && d.photo === 'אמיתית') return false;
+    if (f.nophoto && (d.photo === 'אמיתית' || d.photo === 'לא צריך')) return false;
     if (f.review && !d.review && !sizesOf(d.code).some(function (s) { return s.review; })) return false;
     if (f.site && !d.site) return false;
     if (f.nomenu && d.menus.length) return false;
@@ -2297,7 +2659,7 @@ window.KARVE_APP = true;
   }
   function pickHtml(d) {   // one size: one row with the +/– beside the name; more sizes: a row for each
     var zs = orderSizes(d), out = d.avail === 'נגמר';
-    var lbl = function (s) { return esc(s.he || 'יחידה') + (s.price !== '' && s.price != null ? ' <i>' + bidi(money(s.price)) + '</i>' : ''); };
+    var lbl = function (s) { return (s.he ? sizeHtml(s.he, 1) : 'יחידה') + (s.price !== '' && s.price != null ? ' <i>' + bidi(money(s.price)) + '</i>' : ''); };
     var head = '<div class="pkn"><b>' + esc(d.he) + '</b>' + (out ? ' <span class="pill no">נגמר</span>' : '') +
       '<span class="en">' + (d.en ? '<bdi dir="ltr">' + esc(d.en) + '</bdi> · ' : '') + esc(d.cat) + '</span></div>';
     if (zs.length < 2) {
@@ -2395,7 +2757,7 @@ window.KARVE_APP = true;
   // the unit written out (יחידות, ליטר, ק״ג) – and each part kept apart so the numbers never run together
   function sizeHtml(size, qty) {
     var t = String(size || ''), m = /^(?:מגש\s+)?9x13(?:\s*·\s*([\d.]+)\s*(.+))?$/.exec(t);
-    if (!m) return esc(shortSize(t));
+    if (!m) return bidi(shortSize(t));   // a board '34×26 ס״מ' keeps its numbers left to right
     if (!m[1]) return '<bdi>9x13</bdi>';
     var q = Number(qty) > 0 ? Number(qty) : 1, n = Math.round(Number(m[1]) * q * 100) / 100, u = m[2].trim();
     if (/^יח['׳]?$/.test(u)) u = n === 1 ? 'יחידה' : 'יחידות';
@@ -2742,7 +3104,7 @@ window.KARVE_APP = true;
     var o = S.fact.o, n = fChanges().length, b = '';
     var save = '<button class="primary big alt" id="feSave"' + (n ? '' : ' disabled') + '>שמירה' + (n ? ' (' + n + ')' : '') + '</button>';
     if (fFinal(o)) b = '<div class="done">ההזמנה סופית · ' + (o.sent ? 'נשלחה למפעל' : 'סופי') + '</div>';
-    else if (o.canApprove) b = (o.canEdit ? save : '') + (fOk(o) && !n ? '<div class="done">✔ אושרה</div>' : '<button class="primary big" id="feOk">✔ אישור ההזמנה</button>');
+    else if (o.canApprove) b = (o.canEdit ? save : '') + (fOk(o) && !n ? (o.canSend ? '<button class="primary big" id="feYael">📤 שליחה ליעל</button>' : '<div class="done">✔ אושרה</div>') : '<button class="primary big" id="feOk">✔ אישור ההזמנה</button>');
     else if (o.canEdit) b = save + '<button class="primary big" id="feSend">' + (fWaiting(o) && !n ? '✓ נשלחה לאישור' : 'שליחה לאישור') + '</button>';
     $('feBar').innerHTML = b;
   }
@@ -2759,7 +3121,7 @@ window.KARVE_APP = true;
     var F = S.fact; if (!F || !F.o || S.fBusy) return;
     var ch = fChanges();
     if (mode === 'send' && !fCount()) return toast('אין כמויות בהזמנה', true);
-    if (mode === 'ok' && !confirm('לאשר את ' + FKEYS[F.key] + ' – ' + tabTitle(F.o) + '?\n\nהשליחה למפעל נשארת כמו היום: הכפתור הירוק בגיליון, או לכתוב לי „שלח הזמנה”.')) return;
+    if (mode === 'ok' && !confirm('לאשר את ' + FKEYS[F.key] + ' – ' + tabTitle(F.o) + '?\n\n' + (F.o.canSend ? 'אחרי האישור יופיע כאן „📤 שליחה ליעל”.' : 'השליחה למפעל נשארת כמו היום: הכפתור הירוק בגיליון, או לכתוב לי „שלח הזמנה”.'))) return;
     S.fBusy = true; $('feBar').classList.add('loading');
     var p = F.o.canEdit && (ch.length || mode === 'send') ? call('saveFactoryOrder', S.token, F.key, F.tab, ch, mode === 'send') : Promise.resolve(F.o);
     p.then(function (o) { return mode === 'ok' ? call('approveFactoryOrder', S.token, F.key, F.tab) : o; })
@@ -2768,6 +3130,36 @@ window.KARVE_APP = true;
         F.o = o; F.ch = {}; S.fTabs = null; drawFact();
         toast(mode === 'ok' ? 'ההזמנה אושרה ✔' : mode === 'send' ? 'נשלחה לאישור' : 'נשמר בגיליון');
       }).catch(function (e) { toast(e.message, true); })
+      .then(function () { S.fBusy = false; $('feBar').classList.remove('loading'); });
+  }
+  // 27.12 – send to Yael from the app: the order sheet's own send script does it (same mail, file and note as the green button)
+  function sendYael() {
+    var F = S.fact; if (!F || !F.o || S.fBusy) return;
+    var o = F.o, rows = o.rows.filter(function (x) { return fq(x) > 0; });
+    if (!rows.length) return toast('אין כמויות בהזמנה', true);
+    var mon = new Date().getMonth();
+    if (F.key === 'daily' && (mon >= 10 || mon <= 2)) {   // winter: the same soup question as the green button
+      var soups = rows.filter(function (x) { return /מרק/.test(x.sec || '') || /מרק/.test(x.name || ''); });
+      if (!soups.length && confirm('🍲 אין מרקים בהזמנה הזו. להוסיף מרקים לפני השליחה?\n\nאישור = חזרה לשורות המרקים · ביטול = ממשיכים לשליחה')) {
+        var i = F.secs.indexOf('מרקים'), t = i >= 0 ? $('fsec' + i) : null; if (t) $('factEdit').scrollTop += t.getBoundingClientRect().top - 8;
+        return;
+      }
+    }
+    var eng = F.key === 'daily' ? rows.filter(function (x) { return /אנגליש/.test(x.sec || ''); }) : [];
+    S.fBusy = true; $('feBar').classList.add('loading');
+    call('sendPreview', S.token, F.key, F.tab).then(function (p) {
+      S.fBusy = false; $('feBar').classList.remove('loading');
+      var msg = '📤 לשלוח ליעל עכשיו?\n\n' + (p && p.subject ? p.subject + '\n' : '') + rows.length + ' שורות' +
+        (eng.length ? '\n\n⚠️ ' + eng.length + ' פריטי אנגליש יוצאים באותו קובץ – הכפתור עוד לא מפריד אותם.' : '') +
+        '\n\nאחרי השליחה הלשונית הופכת ל„סופי”.';
+      if (!confirm(msg)) return;
+      S.fBusy = true; $('feBar').classList.add('loading');
+      return call('sendNow', S.token, F.key, F.tab).then(function (x) {
+        if (S.fact !== F) return;
+        F.o = x; F.ch = {}; S.fTabs = null; drawFact(); loadAlarm(true);
+        toast('נשלח ליעל ✔');
+      });
+    }).catch(function (e) { toast(e.message, true); })
       .then(function () { S.fBusy = false; $('feBar').classList.remove('loading'); });
   }
   function closeFact() {
@@ -2813,6 +3205,7 @@ window.KARVE_APP = true;
       if (e.target.closest('#feSave')) factSave('save');
       if (e.target.closest('#feSend')) factSave('send');
       if (e.target.closest('#feOk')) factSave('ok');
+      if (e.target.closest('#feYael')) sendYael();
     };
   }
 
@@ -2991,6 +3384,9 @@ window.KARVE_APP = true;
   function alarmWho() { return factKeys().length > 0 || can('השמדות'); }
   function alarmBoot() {   // every start: keep this phone's address fresh (no question when it was allowed before)
     if (!alarmWho()) return;
+    if (APP && !S.alarm) {   // the last lines of today at once, fresh ones a moment later
+      try { var k = JSON.parse(load('karve_al') || 'null'); if (k && k.d === new Date().toDateString() && S.user && k.u === S.user.name) { S.alarm = k.a; if (S.view === 'viewHome') drawAlarm(); } } catch (e) {}
+    }
     loadAlarm(true);
     if (pushOk() && Notification.permission === 'granted') pushSub(false).then(function () { loadAlarm(true); }).catch(function () {});
   }
@@ -3000,6 +3396,7 @@ window.KARVE_APP = true;
     S.alarmAt = Date.now();
     call('getAlarm', S.token).then(function (a) {
       S.alarm = a;
+      if (APP) { try { store('karve_al', JSON.stringify({ d: new Date().toDateString(), u: S.user && S.user.name, a: a })); } catch (e) {} }
       if (S.view === 'viewHome') drawAlarm();
       if (S.view === 'viewStaff') drawAlarmSet();
     }).catch(function () { S.alarmAt = 0; });
@@ -3098,6 +3495,1744 @@ window.KARVE_APP = true;
   function mod(m) { MODS.push(m); if (m.icons) Object.keys(m.icons).forEach(function (k) { HICON[k] = m.icons[k]; }); }
   function modDirty() { return MODS.some(function (m) { return m.views && m.views.indexOf(S.view) >= 0 && m.dirty && m.dirty(); }); }
   // ===== MODULES BEGIN =====
+  /* — module: boards — */
+  // ---------- 27.12 boards to prepare (פלטות להכנה) ----------
+  // Yoel: which boards to prepare, from the open customer orders – the next 7 days, per day "board + size × how many",
+  // and under it the orders they come from (tap = the order, like in "הזמנות לקוחות"). Read only.
+  function bdCan() {
+    var u = S.user;
+    return !!u && (u.manager || ((can('הזמנות – הכנה') || can('הזמנות – פתיחה ועריכה')) && myStations().indexOf('פלטות') >= 0));
+  }
+  function bdLoad() {
+    if (S.bdLoading) { S.bdAgain = 1; return; }
+    S.bdLoading = 1;
+    call('getBoards', S.token).then(function (r) {
+      S.bd = r; S.bdAt = Date.now();
+      if (S.view === 'viewBoards') bdDraw();
+      if (S.view === 'viewHome') render();
+    }).catch(function (e) {
+      S.bdAt = Date.now();
+      if (S.view === 'viewBoards' && !S.bd) $('bdList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+    }).then(function () { S.bdLoading = 0; if (S.bdAgain) { S.bdAgain = 0; bdLoad(); } });
+  }
+  function bdCount(n) { return n === 1 ? 'פלטה אחת' : '<span class="num">' + qtxt(n) + '</span> פלטות'; }
+  function bdDraw() {
+    var r = S.bd, el = $('bdList');
+    if (!r) { el.innerHTML = '<div class="empty">טוען…</div>'; return; }
+    if (!r.days.length) { el.innerHTML = '<div class="empty">אין פלטות בהזמנות הפתוחות לשבוע הקרוב<small class="bdnote">הזמנות מהאתר יתווספו כשהאתר יעלה</small></div>'; return; }
+    el.innerHTML = r.days.map(function (d) {
+      var one = d.orders.length === 1;
+      return '<div class="bdday">' + esc(dayShort(d.iso)) + ' · ' + bdCount(d.n) + '</div>' +
+        d.lines.map(function (x) {
+          var sub = [], all = x.ready >= x.qty;
+          if (x.size) sub.push('<span>' + bidi(x.size) + '</span>');
+          if (x.ready) sub.push('<span class="bdok">✓ ' + (all ? (x.qty === 1 ? 'מוכנה' : 'כולן מוכנות') : '<span class="num">' + qtxt(x.ready) + '</span> ' + (x.ready === 1 ? 'מוכנה' : 'מוכנות')) + '</span>');
+          return '<div class="fline bdline' + (all ? ' ready' : '') + '"><div class="main"><div class="name">' + esc(x.name) + '</div>' +
+            (sub.length ? '<div class="sub">' + sub.join('') + '</div>' : '') + '</div><b class="fq num">' + qtxt(x.qty) + '×</b></div>';
+        }).join('') +
+        d.orders.map(function (o) {
+          var i = OST.indexOf(o.status), bits = o.boards.map(function (b) { return qtxt(b.qty) + '× ' + b.name + (b.size ? ' (' + b.size + ')' : ''); }).join(' · ');
+          return '<div class="item ocard bdo s' + i + '" data-bno="' + o.no + '"><div class="main">' +
+            '<div class="name"><span class="num">' + o.no + '</span> · ' + esc(o.name) + '</div>' +
+            '<div class="sub">' + esc((o.time ? o.time + ' · ' : '') + o.type) + '</div>' +
+            (one ? '' : '<div class="sub">' + bidi(bits) + '</div>') + '</div>' +
+            '<div class="side"><span class="pill ost s' + i + '">' + esc(o.status) + '</span></div></div>';
+        }).join('');
+    }).join('');
+  }
+  function bdOpen(no) {
+    var o = null;
+    (S.bd ? S.bd.days : []).forEach(function (d) { d.orders.forEach(function (x) { if (x.no === no) o = x.o; }); });
+    if (!o) return;
+    S.bdOpened = 1;
+    if (S.orders) {   // the orders list may not have it yet, or have an older copy
+      var cur = S.orders.filter(function (x) { return x.no === no; })[0];
+      if (!cur || (o.updated || '') > (cur.updated || '')) replaceOrder(o);
+      openOrder(no);
+    } else {
+      S.oCur = o; drawOrder();
+      $('orderView').classList.remove('hidden'); $('orderView').scrollTop = 0;
+    }
+  }
+  function bdNext(iso, n) { var d = dayOf(iso); d.setDate(d.getDate() + n); return isoDay(d); }
+
+  mod({
+    name: 'boards',
+    icons: { boards: 'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9z M9.5 9V5.5a2.5 2.5 0 0 1 5 0V9 M12 5.6h.01 M8.5 12.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M13 16.5l2-4.5 2 4.5z' },
+    tile: function () {
+      if (!bdCan()) return null;
+      S.bdEnter = 1;
+      if (!S.bdLoading && (!S.bd || Date.now() - (S.bdAt || 0) > 60000)) bdLoad();
+      var s = 'מההזמנות הפתוחות · 7 ימים קדימה';
+      if (S.bd) {
+        var by = {}, parts = [];
+        S.bd.days.forEach(function (d) { by[d.iso] = d.n; });
+        if (by[S.bd.iso]) parts.push('היום <span class="num">' + qtxt(by[S.bd.iso]) + '</span>');
+        var tm = bdNext(S.bd.iso, 1);
+        if (by[tm]) parts.push('מחר <span class="num">' + qtxt(by[tm]) + '</span>');
+        s = parts.length ? parts.join(' · ') : S.bd.days.length ? 'הבאה: ' + esc(dayShort(S.bd.days[0].iso)) : 'אין פלטות בשבוע הקרוב';
+      }
+      return { v: 'viewBoards', i: 'boards', t: 'פלטות להכנה', s: s };
+    },
+    views: ['viewBoards'],
+    render: function () {
+      if (S.bdEnter) { S.bdEnter = 0; bdLoad(); }
+      bdDraw();
+    },
+    bind: function () {
+      $('bdList').onclick = function (e) { var c = e.target.closest('[data-bno]'); if (c) bdOpen(+c.getAttribute('data-bno')); };
+      // the order may have changed there (status, items): bring the boards again when it closes
+      new MutationObserver(function () {
+        if (S.bdOpened && $('orderView').classList.contains('hidden')) { S.bdOpened = 0; if (S.view === 'viewBoards') bdLoad(); }
+      }).observe($('orderView'), { attributes: true, attributeFilter: ['class'] });
+      $('refreshBtn').addEventListener('click', function () { if (S.view === 'viewBoards') bdLoad(); });
+    },
+    reset: function () { S.bd = null; S.bdAt = 0; S.bdLoading = 0; S.bdAgain = 0; S.bdOpened = 0; }
+  });
+  /* — module: meatlog — */
+  // ---------- 27.12 meat production log (יומן בשר) ----------
+  // Yoel's permanent meat log is his own English sheet ('Meat production log'). Here: the batches still in work and what
+  // each one misses, a new batch with the real pickup worked out big as the weights are typed (every cut takes the brine
+  // differently), later the cooking and the yield. Last time's "Recommendations for next time" show before every new batch.
+  var MST = { 'Brining': 'בכבישה', 'Resting': 'במנוחה', 'Ready to cook': 'מחכה לבישול', 'Cooked': 'מבושל', 'Done': 'הסתיים' };
+  var MSTC = { 'Brining': 'wait', 'Resting': 'wait', 'Ready to cook': 'no', 'Cooked': 'yes', 'Done': 'grey' };
+  var MMT = { 'Steam + smoke': 'עישון + אדים (רציונל)', 'Sous-vide': 'סו-ויד', 'Boil': 'בישול במים', 'Steam in vacuum bag': 'אדים בשקית ואקום',
+              'Rational combi': 'רציונל', 'Steam': 'אדים', 'Smoke': 'עישון', 'Other': 'אחר' };
+  var MSALT = { 'Low': 'חסר מלח', 'OK': 'מלח בדיוק', 'High': 'מלוח מדי' };
+  var MMISS = { date: 'תאריך', product: 'מוצר', process: 'תהליך', status: 'שלב', brine: 'מספר תמלחת', raw: 'משקל לפני', pump: 'יעד הזרקה',
+                after: 'משקל אחרי הזרקה', inj: 'פרטי מזרק וטמבלר', cookDate: 'תאריך בישול', method: 'שיטת בישול', temp: 'טמפ׳ בישול',
+                time: 'זמן בישול', net: 'משקל אחרי בישול' };
+  var MLBL = { raw: 'משקל לפני', after: 'משקל אחרי', net: 'משקל אחרי בישול', pump: 'יעד הזרקה', temp: 'טמפ׳', hum: 'לחות', core: 'טמפ׳ בליבה', time: 'זמן' };
+  var MKEYS = ['date', 'product', 'status', 'brine', 'raw', 'pump', 'after', 'inj', 'cookDate', 'method', 'temp', 'hum', 'core', 'time', 'smoke', 'net', 'salt', 'notes', 'rec'];
+  var MSTEAM = ['Steam', 'Steam in vacuum bag', 'Rational combi', 'Steam + smoke'];
+  function mProd(key) { return S.meat ? S.meat.products.filter(function (p) { return p.key === key; })[0] : null; }
+  function mName(key) { var p = mProd(key); return p ? p.he : key; }
+  function mDry(b) { var p = mProd(b.product); return b.process ? b.process === 'Dry brine' : !!(p && p.dry); }
+  function mDay(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return esc(iso || '');
+    var a = iso.split('-'), s = +a[2] + '.' + +a[1];
+    return S.meat && a[0] !== S.meat.today.slice(0, 4) ? s + '.' + a[0].slice(2) : s;
+  }
+  function mPct(x, d) { if (x === '' || x == null || isNaN(x)) return '–'; var m = Math.pow(10, d == null ? 1 : d); return Math.round(x * 100 * m) / m + '%'; }
+  function mN(v) { return typeof v === 'number' && !isNaN(v); }
+  function mSame(a, b) { return mN(a) && mN(b) ? Math.abs(a - b) < 1e-9 : String(a == null ? '' : a) === String(b == null ? '' : b); }
+  function mMissTxt(b) { return b.miss.map(function (k) { return k === 'after' && mDry(b) ? 'משקל אחרי כבישה' : MMISS[k] || k; }).join(' · '); }
+  function mBits(b) {
+    var x = [];
+    if (mN(b.raw)) x.push('<span><span class="num">' + qtxt(b.raw) + '</span> ק״ג</span>');
+    if (b.pickup !== '') x.push('<span>' + (mDry(b) ? 'שינוי' : 'קליטה') + ' <span class="num">' + mPct(b.pickup) + '</span></span>');
+    if (b.yield !== '') x.push('<span>תפוקה <span class="num">' + mPct(b.yield) + '</span></span>');
+    if (b.estSalt !== '') x.push('<span>מלח <span class="num">' + mPct(b.estSalt, 2) + '</span></span>');
+    return x;
+  }
+
+  function mLoad() {
+    var seq = S.mSeq = (S.mSeq || 0) + 1;
+    if (!S.meat) $('mList').innerHTML = '<div class="empty">טוען…</div>';
+    return call('getMeat', S.token).then(function (r) { if (seq !== S.mSeq) return; S.meat = r; mDraw(); })
+      .catch(function (e) { if (seq === S.mSeq && !S.meat) $('mList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; else toast(e.message, true); });
+  }
+  function mDraw() {
+    var M = S.meat; if (!M || !$('mNew')) return;
+    $('mNew').innerHTML = M.products.map(function (p) {
+      var l = M.lastOf[p.key];
+      return '<button class="htile" data-mnew="' + esc(p.key) + '"><b>＋ ' + esc(p.he) + '</b><small>' +
+        (l ? 'אחרונה ' + mDay(l.date) + (l.pickup !== '' ? ' · ' + (p.dry ? 'שינוי' : 'קליטה') + ' <span class="num">' + mPct(l.pickup) + '</span>' : '') : 'עוד לא נרשמה') + '</small></button>';
+    }).join('');
+    var open = M.batches.filter(function (b) { return b.open; }), done = M.batches.filter(function (b) { return !b.open; }), cut = S.mAll ? 400 : 6;
+    $('mList').innerHTML = '<div class="rmore">בתהליך</div>' + (open.map(function (b) {
+      var bits = mBits(b);
+      return '<div class="fcard' + (b.miss.length ? '' : ' ok') + '" data-mid="' + esc(b.id) + '"><div class="main"><div class="name">' + esc(mName(b.product)) + ' · ' + mDay(b.date) + '</div>' +
+        (bits.length ? '<div class="sub">' + bits.join(' · ') + '</div>' : '') +
+        (b.miss.length ? '<div class="sub"><span class="red">חסר ' + esc(mMissTxt(b)) + '</span></div>' : '') + '</div>' +
+        '<div class="side"><span class="pill ' + (MSTC[b.status] || 'grey') + '">' + esc(MST[b.status] || b.status || 'בלי שלב') + '</span></div></div>';
+    }).join('') || '<div class="fnone">אין אצווה בתהליך</div>') +
+    (done.length ? '<div class="rmore">קודמות</div><div class="list">' + done.slice(0, cut).map(function (b) {
+      return '<div class="fline" data-mid="' + esc(b.id) + '"><div class="main"><div class="name">' + esc(mName(b.product)) + ' · ' + mDay(b.date) + '</div>' +
+        '<div class="sub">' + mBits(b).join('') + '</div></div><span class="pill ' + (MSTC[b.status] || 'grey') + '">' + esc(MST[b.status] || b.status) + '</span></div>';
+    }).join('') + '</div>' + (done.length > cut ? '<div class="oacts"><button class="chip" data-mall="1">עוד ' + (done.length - cut) + ' קודמות</button></div>' : '') : '');
+  }
+
+  // ---------- one batch ----------
+  function mCooking(v) { return ['Ready to cook', 'Cooked', 'Done'].indexOf(v.status) >= 0 || ['cookDate', 'method', 'temp', 'time', 'net', 'core', 'salt'].some(function (k) { return v[k] !== '' && v[k] != null; }); }
+  function mOpen(id, product) {
+    var M = S.meat; if (!M) return;
+    var b = id ? M.batches.filter(function (x) { return x.id === id; })[0] : null;
+    if (id && !b) return toast('האצווה לא נמצאה – מרעננים', true);
+    var p = mProd(b ? b.product : product), v = {};
+    MKEYS.forEach(function (k) { v[k] = b ? (b[k] == null ? '' : b[k]) : ''; });
+    if (!b) {
+      v.date = M.today; v.product = product; v.status = 'Brining';
+      var l = M.lastOf[product];
+      v.pump = p && !p.dry ? (l && mN(l.pump) ? l.pump : (p.target === '' ? '' : p.target)) : '';
+    }
+    S.mEd = { id: id || '', row: b ? b.r : 0, b: b, p: p, v: v, o: JSON.parse(JSON.stringify(v)), cook: !!b && mCooking(v) };
+    $('meatEdit').classList.remove('hidden'); $('meatEdit').scrollTop = 0;
+    mForm();
+  }
+  function mChanged() { var E = S.mEd; return E ? MKEYS.filter(function (k) { return !mSame(E.v[k], E.o[k]); }) : []; }
+  function mDupe() { var E = S.mEd; if (!E || E.id || !E.p) return ''; var id = E.v.date + '-' + E.p.code; return S.meat.batches.some(function (b) { return b.id === id; }) ? id : ''; }
+  function mInp(k, t, extra) {   // t: 'num' (kg, °C, h) · 'pct' (the sheet keeps 0.4, the screen shows 40) · text
+    var v = S.mEd.v[k], s = v === '' || v == null ? '' : t === 'pct' && mN(v) ? String(Math.round(v * 1000) / 10) : String(v);
+    return '<input data-k="' + k + '"' + (t ? ' data-t="' + t + '"' : '') + (t ? ' inputmode="decimal" dir="ltr"' : ' dir="auto"') + ' autocomplete="off" value="' + esc(s) + '"' + (extra || '') + '>';
+  }
+  function mChips(k, list, labels) {
+    var v = S.mEd.v[k];
+    return list.map(function (x) { return '<button class="chip' + (v === x ? ' on' : '') + '" data-mset="' + k + '" data-v="' + esc(x) + '">' + esc(labels[x] || x) + '</button>'; }).join('');
+  }
+  function mForm() {
+    var E = S.mEd, v = E.v, M = S.meat, p = E.p || { he: v.product, code: '', dry: false, hint: '', cook: {} }, dry = mDry(E.b || { product: v.product }), cols = M.cols || {};
+    $('meH').textContent = (p.he || v.product) + ' · ' + (E.id ? mDay(v.date) : 'אצווה חדשה');
+    // a new batch: its date up here (the Batch ID is made of it); an open one: its ID
+    $('meInfo').innerHTML = E.id ? '<span class="num">' + esc(E.id) + '</span>' : '<label class="mdate">תאריך<input type="date" data-k="date" max="' + esc(M.today) + '" value="' + esc(v.date) + '"></label>';
+    var rec = E.id ? E.b.prevRec : M.next[v.product], dupe = mDupe();
+    $('meRec').innerHTML = (dupe ? '<div class="review bad">כבר יש אצווה של ' + esc(p.he) + ' מ־' + mDay(v.date) + '<button class="chip" data-mgo="' + esc(dupe) + '">לפתוח אותה</button></div>' : '') +
+      (rec ? '<div class="review"><b>💡 מהפעם הקודמת · ' + mDay(rec.date) + '</b><div dir="auto">' + esc(rec.text).replace(/\n/g, '<br>') + '</div></div>' : '');
+    var h = '<h3>שלב</h3><div class="chips mst">' + mChips('status', ['Brining', 'Resting', 'Ready to cook', 'Cooked', 'Done'], MST) + '</div>';
+    h += '<h3>' + (dry ? 'כבישה יבשה' : 'הזרקה וטמבלר') + '</h3>';
+    h += '<div class="form orow2"><label>' + (dry ? 'מספר תערובת' : 'מספר תמלחת') + mInp('brine', '', ' maxlength="40"') + '</label>' +
+      (dry ? '' : '<label>יעד הזרקה %' + mInp('pump', 'pct') + '</label>') + '</div>';
+    var brs = (M.brines || []).filter(function (x) { return dry ? x.type === 'Dry brine' : x.type === 'Injection brine' || x.type === 'Top-up of leftover brine'; }).slice(0, 4);
+    if (brs.length) h += '<div class="chips wrap">' + brs.map(function (x) { return '<button class="chip' + (v.brine === x.id ? ' on' : '') + '" data-mbr="' + esc(x.id) + '"><span class="num">' + esc(x.id) + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="form orow2"><label>משקל לפני (ק״ג)' + mInp('raw', 'num') + '</label><label>' + (dry ? 'אחרי כבישה (ק״ג)' : 'אחרי הזרקה וטמבלר (ק״ג)') + mInp('after', 'num') + '</label></div>';
+    h += '<div class="mread" id="mePick"></div>';
+    if (!dry && cols.inj) h += '<div class="form orow2"><label>מזרק וטמבלר' + mInp('inj', '', ' placeholder="לחץ, זמן טמבלר, ואקום" maxlength="500"') + '</label></div>';
+    if (E.cook) {
+      h += '<h3>בישול</h3>';
+      if (p.hint) h += '<div class="mhint"><span>' + esc(p.hint) + '</span><button class="chip" data-musual="1">כרגיל</button></div>';
+      h += '<div class="form orow2"><label>שיטה<select data-k="method"><option value="">—</option>' + Object.keys(MMT).map(function (x) {
+        return '<option value="' + esc(x) + '"' + (v.method === x ? ' selected' : '') + '>' + esc(MMT[x]) + '</option>'; }).join('') + '</select></label>' +
+        '<label>תאריך בישול<input type="date" data-k="cookDate" max="' + esc(M.today) + '" value="' + esc(v.cookDate) + '"></label></div>';
+      var steam = MSTEAM.indexOf(v.method) >= 0 && cols.hum, smoke = (/Smoke/.test(v.method) || p.code === 'PAS' || p.code === 'TNG' || !!v.smoke) && cols.smoke;
+      if (smoke) h += '<div class="form orow2"><label>עישון (עץ, טמפ׳, זמן)' + mInp('smoke', '', ' maxlength="500"') + '</label></div>';
+      var nf = [['temp', 'טמפ׳ (°C)'], cols.core && ['core', 'טמפ׳ בליבה (°C)'], ['time', 'זמן (שעות)'], steam && ['hum', 'לחות / אדים %'], ['net', 'משקל נטו אחרי בישול (ק״ג)']].filter(Boolean);
+      for (var i = 0; i < nf.length; i += 2) h += '<div class="form orow2">' + nf.slice(i, i + 2).map(function (f) { return '<label>' + f[1] + mInp(f[0], 'num') + '</label>'; }).join('') + '</div>';   // two to a row
+      h += '<div class="mread" id="meYield"></div>';
+      if (cols.salt) h += '<div class="chips">' + mChips('salt', ['Low', 'OK', 'High'], MSALT) + '</div>';
+    } else h += '<div class="oacts"><button class="chip" data-mcook="1">＋ בישול ותפוקה</button></div>';
+    h += '<h3>הערות</h3><div class="form"><textarea data-k="notes" rows="3" maxlength="3000" dir="auto"></textarea></div>';
+    if (cols.rec) h += '<h3>לפעם הבאה</h3><div class="form"><textarea data-k="rec" rows="2" maxlength="3000" dir="auto" placeholder="מה לשנות או לשמור באצווה הבאה"></textarea></div>';
+    $('meBody').innerHTML = h;
+    Array.prototype.forEach.call($('meBody').querySelectorAll('textarea[data-k]'), function (t) { t.value = v[t.getAttribute('data-k')] || ''; });
+    mLive();
+  }
+  function mLive() {   // the big numbers and the save button, as the weights are typed
+    var E = S.mEd; if (!E) return;
+    var v = E.v, M = S.meat, dry = mDry(E.b || { product: v.product }), raw = mN(v.raw) ? v.raw : NaN, aft = mN(v.after) ? v.after : NaN, t = mN(v.pump) ? v.pump : NaN, h;
+    h = '<span class="lbl">' + (dry ? 'שינוי במשקל בכבישה' : 'קליטה בפועל') + '</span>';
+    if (raw > 0 && !isNaN(aft)) {
+      var pk = (aft - raw) / raw, bits = [];
+      h += '<b class="num">' + mPct(pk) + '</b>';
+      if (!dry && !isNaN(t)) {
+        var d = Math.round((pk - t) * 1000) / 10;
+        h += Math.abs(d) <= 3 ? '<span class="pill yes">ביעד</span>' : d < 0 ? '<span class="pill wait">מתחת ליעד ב־' + (-d) + ' נק׳</span>' : '<span class="pill no">מעל היעד ב־' + d + ' נק׳</span>';
+      }
+      bits.push(dry ? (aft >= raw ? 'עלה ' : 'ירד ') + '<span class="num">' + qtxt(Math.abs(aft - raw)) + '</span> ק״ג' : 'נכנסו <span class="num">' + qtxt(aft - raw) + '</span> ק״ג תמלחת');
+      var br = (M.brines || []).filter(function (x) { return x.id === v.brine; })[0];
+      if (!dry && br && mN(br.salt) && br.salt > 0) bits.push('מלח בבשר ~<span class="num">' + mPct(br.salt * pk / (1 + pk), 2) + '</span>');
+      h += '<small>' + bits.join(' · ') + '</small>';
+    } else h += '<b class="num">–</b>';
+    if (!dry && raw > 0 && !isNaN(t)) h += '<small>ל־' + mPct(t, 0) + ' צריך להגיע ל־<span class="num">' + qtxt(Math.round(raw * (1 + t) * 100) / 100) + '</span> ק״ג</small>';
+    $('mePick').innerHTML = h; $('mePick').classList.toggle('hidden', !(raw > 0));
+    if ($('meYield')) {
+      var net = mN(v.net) ? v.net : NaN, y = '<span class="lbl">תפוקה – נטו מול משקל לפני</span>';
+      y += raw > 0 && !isNaN(net) ? '<b class="num">' + mPct(net / raw) + '</b>' : '<b class="num">–</b>';
+      if (aft > 0 && !isNaN(net)) y += '<small>פחת בבישול <span class="num">' + mPct((aft - net) / aft) + '</span></small>';
+      if (dry && v.date && v.cookDate && v.cookDate >= v.date) {
+        var days = Math.round((new Date(v.cookDate + 'T12:00:00') - new Date(v.date + 'T12:00:00')) / 864e5);
+        y += '<small' + (days < 7 ? ' class="red"' : '') + '><span class="num">' + days + '</span> ימים בכבישה' + (days < 7 ? ' – פחות מ־7' : '') + '</small>';
+      }
+      $('meYield').innerHTML = y;
+    }
+    var n = mChanged().length;
+    $('meSave').disabled = !n || !!mDupe() || !!S.mBusy;
+    $('meSave').textContent = E.id ? 'שמירה' : 'פתיחת אצווה';
+  }
+  function mSave() {
+    var E = S.mEd; if (!E || S.mBusy) return;
+    var ch = mChanged(); if (!ch.length) return;
+    var bad = ch.filter(function (k) { return MLBL[k] && E.v[k] !== '' && !mN(E.v[k]); });
+    if (bad.length) return toast('מספר לא תקין – ' + MLBL[bad[0]], true);
+    if (!E.id && E.v.date > S.meat.today) return toast('אי אפשר תאריך עתידי', true);
+    var fields = {}, old = {};
+    (E.id ? ch : MKEYS.filter(function (k) { return E.v[k] !== ''; })).forEach(function (k) { fields[k] = E.v[k]; old[k] = E.o[k]; });
+    S.mBusy = true; $('meSave').disabled = true;
+    var id = E.id;
+    call('saveMeat', S.token, { id: E.id, row: E.row, fields: fields, old: E.id ? old : {} }).then(function (r) {
+      S.meat = r; S.mEd = null; $('meatEdit').classList.add('hidden'); mDraw();
+      var sk = (r.saved && r.saved.skipped) || [];
+      toast(sk.length ? 'נשמר – חוץ מתא עם נוסחה: ' + sk.join(', ') : 'נשמר ביומן הבשר ✔', sk.length > 0);
+    }).catch(function (e) {
+      toast(e.message, true);
+      if (/בינתיים|לא נמצאה/.test(e.message)) mLoad().then(function () { if (S.mEd && S.mEd.id === id) { S.mEd = null; mOpen(id); } });
+    }).then(function () { S.mBusy = false; if (S.mEd) mLive(); });
+  }
+  function mClose() {
+    if (mChanged().length && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
+    $('meatEdit').classList.add('hidden'); S.mEd = null;
+  }
+
+  mod({
+    name: 'meatlog',
+    icons: { meat: 'M8.5 4.5c4.2-2.3 10.6-.4 11.4 5.2.7 5.1-3.6 9.8-8.9 9.8-4.4 0-7.5-3-7.5-6.9 0-3.2 1.9-6.4 5-8.1z M10.5 10.2a2 2 0 1 0 0 4a2 2 0 1 0 0-4z' },
+    tile: function () {
+      if (!can('יומן בשר')) return null;
+      var n = S.meat ? S.meat.batches.filter(function (b) { return b.open; }).length : 0;
+      return { v: 'viewMeat', i: 'meat', t: 'יומן בשר', s: (n ? '<span class="num">' + n + '</span> בתהליך · ' : '') + 'קליטה · בישול · תפוקה' };
+    },
+    views: ['viewMeat'],
+    render: function () { if (!S.mOpen) { S.mOpen = true; mLoad(); } if (S.meat) mDraw(); },
+    bind: function () {
+      // fresh from the sheet each time the page opens (Claude and Yoel also write in it)
+      new MutationObserver(function () { if ($('viewMeat').classList.contains('hidden')) S.mOpen = false; }).observe($('viewMeat'), { attributes: true, attributeFilter: ['class'] });
+      $('mNew').onclick = function (e) { var b = e.target.closest('[data-mnew]'); if (b && S.meat) mOpen('', b.getAttribute('data-mnew')); };
+      $('mList').onclick = function (e) {
+        if (e.target.closest('[data-mall]')) { S.mAll = true; mDraw(); return; }
+        var c = e.target.closest('[data-mid]'); if (c) mOpen(c.getAttribute('data-mid'));
+      };
+      $('meBack').onclick = mClose;
+      $('meSave').onclick = mSave;
+      $('meBody').oninput = function (e) {
+        var el = e.target, k = el.getAttribute('data-k'), E = S.mEd; if (!k || !E || el.type === 'date' || el.tagName === 'SELECT') return;
+        var t = el.getAttribute('data-t'), s = el.value.trim();
+        if (t) { var n = Number(s.replace(',', '.')); E.v[k] = s === '' ? '' : isNaN(n) ? s : t === 'pct' ? Math.round(n * 10) / 1000 : n; }
+        else E.v[k] = el.value;
+        mLive();
+      };
+      $('meBody').onchange = $('meInfo').onchange = function (e) {   // dates and the cook method (the new batch's date can hit an existing batch)
+        var el = e.target, k = el.getAttribute('data-k'), E = S.mEd; if (!k || !E || (el.type !== 'date' && el.tagName !== 'SELECT')) return;
+        E.v[k] = el.value; if (k === 'date' || k === 'method') mForm(); else mLive();
+      };
+      $('meRec').onclick = function (e) { var b = e.target.closest('[data-mgo]'); if (b) { S.mEd = null; mOpen(b.getAttribute('data-mgo')); } };
+      $('meBody').onclick = function (e) {
+        var E = S.mEd; if (!E) return;
+        var b = e.target.closest('button'); if (!b) return;
+        var k = b.getAttribute('data-mset');
+        if (k) {
+          var x = b.getAttribute('data-v');
+          E.v[k] = k === 'status' || E.v[k] !== x ? x : '';   // a second tap takes a method / taste off; the stage always has one
+          if (k === 'status' && mCooking(E.v)) E.cook = true;
+          if (k === 'status' && (x === 'Cooked' || x === 'Done') && !E.v.cookDate) E.v.cookDate = S.meat.today;
+          return mForm();
+        }
+        if (b.getAttribute('data-mbr')) { E.v.brine = b.getAttribute('data-mbr'); return mForm(); }
+        if (b.getAttribute('data-mcook')) { E.cook = true; return mForm(); }
+        if (b.getAttribute('data-musual')) {   // the usual cooking of this product – only into empty boxes
+          var u = (E.p && E.p.cook) || {};
+          Object.keys(u).forEach(function (q) { if ((q !== 'smoke' || (S.meat.cols || {}).smoke) && (E.v[q] === '' || E.v[q] == null)) E.v[q] = u[q]; });
+          return mForm();
+        }
+      };
+    },
+    sheets: [['meatEdit', 'meBack']],
+    dirty: function () { return false; },   // the page keeps nothing unsaved; the batch sheet asks on its own back button
+    reset: function () { S.meat = null; S.mEd = null; S.mOpen = false; S.mAll = false; S.mBusy = false; }
+  });
+  /* — module: photos — */
+  // ---------- 27.12 תמונות חסרות (dishes without a real photo, for the next photo shoot) ----------
+  // Yoel: one list of everything that still needs a real photo, by category, with one tap 'לא צריך' / 'לצלם'
+  // (written into the dish's 'תמונה' cell), and a clean numbered list to send to the photo team.
+  var PH_REAL = 'אמיתית', PH_SKIP = 'לא צריך', PH_AI = 'AI – תמונה להמחשה', PH_NONE = 'אין – לצלם';
+  var PH_LBL = {}; PH_LBL[PH_AI] = 'יש תמונת AI'; PH_LBL[PH_NONE] = 'אין תמונה'; PH_LBL['חלקית'] = 'תמונה חלקית';
+  function phNeed(d) { return d.photo !== PH_REAL && d.photo !== PH_SKIP; }
+  function phOf(tab) { return S.data.dishes.filter(function (d) { return tab === 'skip' ? d.photo === PH_SKIP : phNeed(d); }); }
+  function phLabel(d) { return PH_LBL[d.photo] || (d.photo ? d.photo : 'לא סומן'); }
+  function phGroups(list, cats) {   // [[category, [dishes]]] in the menu's category order
+    var by = {}, out = [];
+    list.forEach(function (d) { (by[d.cat] = by[d.cat] || []).push(d); });
+    (cats || []).concat(Object.keys(by)).forEach(function (c) { if (by[c]) { out.push([c, by[c]]); delete by[c]; } });
+    return out;
+  }
+  // the text for the photo team: only names, by category, numbered – nothing about how the photos will be used later
+  function phText(dishes, cats, now) {
+    var list = dishes.filter(phNeed), n = 0, t = now || new Date();
+    var clean = function (s) { return String(s || '').replace(/\(?\bAI\b\)?/gi, '').replace(/[–-]?\s*תמונה להמחשה/g, '').replace(/\s+/g, ' ').trim(); };
+    var out = ['📸 רשימת צילום – ' + t.getDate() + '.' + (t.getMonth() + 1) + '.' + t.getFullYear(), list.length + ' מנות'];
+    phGroups(list, cats).forEach(function (g) {
+      out.push('', clean(g[0]) + ' (' + g[1].length + ')');
+      g[1].forEach(function (d) { n++; out.push(n + '. ' + clean(d.he)); });
+    });
+    return out.join('\n');
+  }
+  function phLine(d, tab) {
+    var bits = ['<span class="num">' + esc(d.code) + '</span>'];
+    if (tab === 'need') bits.push('<span>' + esc(phLabel(d)) + '</span>');
+    if (!(d.menus || []).length && !d.site) bits.push('<span>לא בתפריט</span>');
+    return '<div class="fline" data-pc="' + esc(d.code) + '"><div class="main"><div class="name">' + esc(d.he) + '</div><div class="sub">' + bits.join('') + '</div></div>' +
+      '<button class="chip" data-to="' + (tab === 'need' ? 'skip' : 'need') + '"' + (S.phBusy[d.code] ? ' disabled' : '') + '>' + (tab === 'need' ? 'לא צריך' : '📸 לצלם') + '</button></div>';
+  }
+  function phDraw() {
+    if (!S.data) return;
+    var tab = S.phTab === 'skip' ? 'skip' : 'need', q = nrm(S.phQ || ''), words = q ? q.split(' ') : [];
+    var cnt = { need: phOf('need').length, skip: phOf('skip').length };
+    Array.prototype.forEach.call($('phSeg').children, function (b) {
+      var k = b.getAttribute('data-pt');
+      b.classList.toggle('on', k === tab);
+      b.innerHTML = (k === 'need' ? '📸 לצלם' : 'לא צריך') + ' <span class="num">' + cnt[k] + '</span>';
+    });
+    $('phShare').disabled = !cnt.need;
+    var hit = function (d) { if (!words.length) return true; var hay = nrm(d.he + ' ' + d.code + ' ' + d.en + ' ' + d.cat); return words.every(function (w) { return hay.indexOf(w) >= 0; }); };
+    var h = phGroups(phOf(tab).filter(hit), S.data.cats).map(function (g) {
+      return '<div class="sec-title">' + esc(g[0]) + ' <span class="num">' + g[1].length + '</span></div>' + g[1].map(function (d) { return phLine(d, tab); }).join('');
+    }).join('');
+    $('phList').innerHTML = h || '<div class="empty">' + (words.length ? 'לא נמצא' : tab === 'need' ? 'לכל המנות יש תמונה אמיתית 👍' : 'אין מנות שסומנו „לא צריך”') + '</div>';
+  }
+  function phSet(code, to) {
+    var d = S.data.dishes.filter(function (x) { return x.code === code; })[0];
+    if (!d || S.phBusy[code]) return;
+    var was = d.photo, val;
+    if (to === 'skip') { val = PH_SKIP; S.phWas[code] = was; }
+    else val = S.phWas[code] || (/(^|[^a-z])ai([^a-z]|$)/i.test(d.photoFile || '') ? PH_AI : PH_NONE);   // back to what it was, else 'no photo'
+    S.phBusy[code] = 1; d.photo = val; phDraw();
+    call('setPhoto', S.token, code, val, was == null ? null : was).then(function (r) {
+      d.photo = r.photo; keepData(S.data);
+      toast(to === 'skip' ? d.he + ' – לא צריך צילום' : d.he + ' – חזר לרשימת הצילום');
+    }).catch(function (e) { d.photo = was; toast(e.message, true); })
+      .then(function () { delete S.phBusy[code]; phDraw(); });
+  }
+  function phCopy(txt) {
+    var done = function () { toast('הרשימה הועתקה – אפשר להדביק בוואטסאפ'); };
+    var fallback = function () {
+      var t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { if (document.execCommand('copy')) done(); else toast('לא הצלחתי להעתיק', true); } catch (e) { toast('לא הצלחתי להעתיק', true); }
+      t.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  }
+  function phShare() {
+    var txt = phText(S.data.dishes, S.data.cats);
+    if (navigator.share) navigator.share({ text: txt }).catch(function (e) { if (!e || e.name !== 'AbortError') phCopy(txt); });
+    else phCopy(txt);
+  }
+  mod({
+    name: 'photos',
+    icons: { photo: 'M4 8h3l2-3h6l2 3h3v11H4z M12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z' },
+    tile: function (d) {
+      S.phFresh = true;   // the home screen was shown: the next visit opens on 'לצלם', no search
+      if (!can('מנות ומחירים')) return null;
+      var n = d.dishes.filter(phNeed).length;
+      return { v: 'viewPhotos', i: 'photo', t: 'תמונות חסרות', s: n ? '<span class="num">' + n + '</span> מנות לצילום' : 'לכל המנות יש תמונה' };
+    },
+    views: ['viewPhotos'],
+    render: function () {
+      if (S.phFresh) { S.phFresh = false; S.phTab = 'need'; S.phQ = ''; $('phQ').value = ''; }
+      phDraw();
+    },
+    bind: function () {
+      S.phBusy = {}; S.phWas = {};
+      $('phSeg').onclick = function (e) { var b = e.target.closest('[data-pt]'); if (!b) return; S.phTab = b.getAttribute('data-pt'); phDraw(); window.scrollTo(0, 0); };
+      $('phQ').oninput = function () { S.phQ = this.value; phDraw(); };
+      $('phList').onclick = function (e) {
+        var b = e.target.closest('[data-to]'), line = e.target.closest('[data-pc]');
+        if (b && line && !b.disabled) phSet(line.getAttribute('data-pc'), b.getAttribute('data-to'));
+      };
+      $('phShare').onclick = phShare;
+    },
+    reset: function () { S.phTab = 'need'; S.phQ = ''; S.phBusy = {}; S.phWas = {}; if ($('phQ')) $('phQ').value = ''; },
+    text: phText   // for the test: the shared text
+  });
+  /* — module: quote — */
+  // ---------- 27.12 price quotes (הצעת מחיר) ----------
+  // Yoel: a quote for an event / Shabbos customer in a few taps – the same dishes, sizes and prices as a customer order
+  // (the same picker), disposables per person, pickup / delivery, a discount, a live total – then a clean one-page quote
+  // (Karve or Kardo logo) sent as PDF / picture through the same pipeline as the menus and the order slip.
+  // Every quote is kept in the tab 'הצעות מחיר' with a number; re-open, copy, mark approved, turn into an order.
+  var QST = ['טיוטה', 'נשלחה', 'אושרה'];
+  var QFILT = [['all', 'הכול'], ['טיוטה', 'טיוטות'], ['נשלחה', 'נשלחו'], ['אושרה', 'אושרו']];
+  var QVAN = { min: 1000, fee: 60 };   // the van rule (only a hint): regular items (not boards) from ₪1,000 → the van adds ₪60
+  function qr2(x) { return Math.round(Number(x) * 100) / 100; }
+  // the price list: getData's (it has the prices for whoever has 'מנות ומחירים'), otherwise the one getQuotes sent
+  function qCat() { return S.qCat || S.data; }
+  function qSizes(code) { return qCat().sizes.filter(function (s) { return s.dish === code; }); }
+  function qSizeById(id) { return qCat().sizes.filter(function (s) { return s.id === id; })[0]; }
+  function qDish(code) { return qCat().dishes.filter(function (d) { return d.code === code; })[0]; }
+  function qOrderSizes(d) { var sh = d.shared && qDish(d.shared) ? qSizes(d.shared) : []; return qSizes(d.code).concat(sh); }   // like orderSizes()
+  function qPriceRows() { var o = {}; qCat().dishes.forEach(function (d) { if (d.shared) o[d.shared] = true; }); return o; }
+  function qIsDisp(d) { return /^חד[\s\-־]?פעמי/.test((d && d.he) || ''); }
+  function qListDisp() {   // 'חד פעמי' in the price list, when it has a price
+    var ds = qCat().dishes.filter(qIsDisp);
+    for (var i = 0; i < ds.length; i++) { var z = qSizes(ds[i].code).filter(function (s) { return typeof s.price === 'number'; })[0]; if (z) return z.price; }
+    return '';
+  }
+  function qDispNow() { var p = qListDisp(); return p !== '' ? p : S.qCfg && S.qCfg.disp !== '' && S.qCfg.disp != null ? S.qCfg.disp : ''; }
+  function qKey() { return 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function qBrand() { return load('karve_qbrand') === 'kardo' || (!load('karve_qbrand') && S.printBrand === 'kardo') ? 'kardo' : 'karve'; }
+  // a size as the menus show it: '9x13 · 3 ליטר', a board '34×26 ס״מ' left to right (its '12–8 סועדים' is already written for Hebrew)
+  function qSize(t) { return /9x13/.test(t || '') ? sizeHtml(t, 1) : bidi(t || ''); }
+  function qNeg(n) { return '<span class="num">−' + esc(money(n)) + '</span>'; }
+  function qHtml(el, h) { if (el.innerHTML !== h) el.innerHTML = h; }   // redraw only what changed (a button under the finger stays)
+  function qStCls(st) { var i = QST.indexOf(st); return 's' + (i < 0 ? 3 : i); }
+
+  // ---- the list ----
+  function qLoad() {
+    var seq = S.qSeq = (S.qSeq || 0) + 1;
+    if (!S.qList) $('qList').innerHTML = '<div class="empty">טוען הצעות…</div>';
+    return call('getQuotes', S.token, {}).then(function (r) {
+      if (seq !== S.qSeq) return;
+      S.qList = r.quotes; S.qCfg = r.cfg; S.qCanOrder = r.canOrder; S.qCat = r.cat || null;
+      if (S.view === 'viewQuote') qDrawList();
+      if (S.view === 'viewHome') renderHome();
+    }).catch(function (e) { if (seq === S.qSeq && !S.qList) $('qList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function qIn(q, f) { return f === 'all' || q.status === f; }
+  function qDrawList() {
+    $('qSet').classList.toggle('hidden', !(S.user && S.user.manager));
+    var f = S.qFilter || 'all';
+    $('qFilter').innerHTML = QFILT.map(function (x) {
+      var n = S.qList && x[0] !== 'all' ? S.qList.filter(function (q) { return qIn(q, x[0]); }).length : '';
+      return '<button class="chip' + (x[0] === f ? ' on' : '') + '" data-qf="' + x[0] + '">' + esc(x[1]) + (n ? ' <span class="num">' + n + '</span>' : '') + '</button>';
+    }).join('');
+    if (!S.qList) return;
+    var w = nrm(S.qQ || ''), list = S.qList.filter(function (q) {
+      return qIn(q, f) && (!w || nrm('#' + q.no + ' ' + q.no + ' ' + q.name + ' ' + q.phone + ' ' + q.phone.replace(/\D/g, '')).indexOf(w) >= 0);
+    });
+    $('qList').innerHTML = list.length ? list.map(qCardHtml).join('')
+      : '<div class="empty">' + (S.qList.length || w ? 'אין הצעות כאן' : 'עוד אין הצעות – לחצו „הצעה חדשה”') + '</div>';
+  }
+  function qCardHtml(q) {
+    var c = qStCls(q.status), a = [], b = [];
+    if (q.event) a.push(esc(dayShort(q.event)));
+    if (q.people) a.push('<span class="num">' + q.people + '</span> סועדים');
+    if (q.total !== '' && q.total != null) b.push(bidi(money(q.total)));
+    b.push(esc(lines(q.items.length)));
+    if (q.order) b.push('הזמנה <span class="num">' + q.order + '</span>');
+    return '<div class="item ocard ' + c + '" data-qn="' + q.no + '"><div class="main">' +
+      '<div class="name"><span class="num">' + q.no + '</span> · ' + esc(q.name) + '</div>' +
+      (a.length ? '<div class="sub">' + a.join(' · ') + '</div>' : '') + '<div class="sub">' + b.join(' · ') + '</div></div>' +
+      '<div class="side"><span class="pill ost ' + c + '">' + esc(q.status) + '</span>' + (q.by ? '<small class="muted">' + esc(q.by) + '</small>' : '') + '</div></div>';
+  }
+  function qPut(Q) {
+    var L = S.qList || (S.qList = []);
+    for (var i = 0; i < L.length; i++) if (L[i].no === Q.no) { L[i] = Q; return; }
+    L.unshift(Q);
+  }
+  function qByNo(no) { return (S.qList || []).filter(function (q) { return q.no === no; })[0]; }
+
+  // ---- new / re-open / copy ----
+  function qOpen(src, copy) {
+    var D;
+    if (src) {
+      D = { no: copy ? 0 : src.no, key: copy ? qKey() : src.key, status: copy ? 'טיוטה' : src.status, order: copy ? 0 : src.order || 0,
+            name: src.name, phone: src.phone, event: src.event, people: src.people || 0, note: src.note || '', brand: src.brand || qBrand(),
+            items: sortItems(src.items).map(function (x) {
+              var it = { id: x.id, code: x.code, qty: x.qty };
+              if (!copy || x.code === '*') { it.he = x.he; it.size = x.size; it.price = x.price; }   // a copy takes today's prices
+              return it;
+            }),
+            disp: !!(src.disp && src.disp.on), dispPrice: !copy && src.disp && src.disp.on ? src.disp.price : '',
+            dlvType: src.dlv && src.dlv.type === 'משלוח' ? 'משלוח' : 'איסוף', dlvPrice: src.dlv && src.dlv.price !== '' && src.dlv.price != null ? src.dlv.price : '',
+            address: (src.dlv && src.dlv.address) || '', disc: src.disc ? { kind: src.disc.kind, v: src.disc.v } : null };
+    } else {
+      D = { no: 0, key: qKey(), status: 'טיוטה', order: 0, name: '', phone: '', event: '', people: 0, note: '', brand: qBrand(), items: [],
+            disp: false, dispPrice: '', dlvType: 'איסוף', dlvPrice: '', address: '', disc: null };
+    }
+    S.qd = D; S.qeQ = ''; S.qeCat = '';
+    $('qeName').value = D.name; $('qePhone').value = D.phone; $('qeDate').value = D.event; $('qeAddr').value = D.address;
+    $('qeDlvP').value = D.dlvPrice === '' ? '' : String(D.dlvPrice); $('qeNote').value = D.note; $('qeQ').value = '';
+    $('qeCats').innerHTML = qCat().cats.map(function (c) { return '<button class="chip" data-qc="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+    D.orig = JSON.stringify(qOut());
+    qDrawHead(); qDrawEdit(); qDrawPick(); qDrawBasket();
+    $('quoteEdit').classList.remove('hidden'); $('quoteEdit').scrollTop = 0;
+    if (copy) toast('עותק חדש – המחירים של היום');
+  }
+  function qOut() {   // what goes to saveQuote
+    var D = S.qd;
+    return { no: D.no, key: D.key, name: D.name.trim(), phone: D.phone.trim(), event: D.event, people: D.people, note: D.note.trim(), brand: D.brand,
+             disp: D.disp, dlv: { type: D.dlvType, price: D.dlvType === 'משלוח' ? D.dlvPrice : '', address: D.dlvType === 'משלוח' ? D.address.trim() : '' },
+             disc: D.disc, items: D.items.map(function (x) {
+               return x.code === '*' ? { code: '*', qty: x.qty, he: x.he, price: x.price === '' || x.price == null ? '' : Number(x.price) } : { id: x.id, code: x.code, qty: x.qty };
+             }) };
+  }
+  function qDirty() { return !!S.qd && JSON.stringify(qOut()) !== S.qd.orig; }
+  function qInfo(it) {
+    var s = it.id ? qSizeById(it.id) : null, d = qDish(it.code), kept = it.price !== undefined;
+    return { he: it.he || (d ? d.he : it.code), size: kept ? it.size || '' : s ? s.he : '', price: kept ? it.price : s ? s.price : '' };
+  }
+  function qSums() {   // the same sums as the sheet (quoteSums_)
+    var D = S.qd, items = 0, miss = 0, van = 0;
+    D.items.forEach(function (it) {
+      var f = qInfo(it);
+      if (f.price === '' || f.price == null) { miss++; return; }
+      var t = f.price * it.qty, d = it.code === '*' ? null : qDish(it.code);
+      items += t;
+      if (d && (d.van === true || (d.van === undefined && !/^פלטות/.test(d.cat)))) van += t;
+    });
+    items = qr2(items);
+    var dp = D.dispPrice !== '' ? D.dispPrice : qDispNow();
+    var disp = D.disp && dp !== '' && D.people > 0 ? qr2(dp * D.people) : 0;
+    var dlv = D.dlvType === 'משלוח' && D.dlvPrice !== '' ? qr2(D.dlvPrice) : 0;
+    var off = D.disc ? (D.disc.kind === '%' ? Math.round((items + disp) * D.disc.v / 100) : qr2(D.disc.v)) : 0;   // a % discount in whole ₪
+    off = Math.min(off, qr2(items + disp + dlv));
+    return { items: items, miss: miss, van: qr2(van), dp: dp, disp: disp, dlv: dlv, off: off, total: qr2(items + disp + dlv - off) };
+  }
+  function qDrawHead() {
+    var D = S.qd, saved = !!D.no;
+    $('qeNo').textContent = saved ? 'הצעה ' + D.no : '';
+    $('qeH').textContent = saved ? 'הצעת מחיר ' + D.no : 'הצעת מחיר חדשה';
+    $('qeSt').classList.toggle('hidden', !saved);
+    $('qeSt').innerHTML = QST.map(function (s, i) { return '<button data-qs="' + s + '" class="s' + i + (D.status === s ? ' on' : '') + '">' + s + '</button>'; }).join('');
+    var acts = [];
+    if (saved) acts.push('<button class="chip" id="qeCopy">⧉ עותק חדש</button>');
+    if (saved && D.order) acts.push('<span class="qdone">✓ נפתחה הזמנה <span class="num">' + D.order + '</span></span>');
+    else if (saved && D.status === 'אושרה' && S.qCanOrder) acts.push('<button class="chip" id="qeOrder">🧾 פתיחת הזמנה מההצעה</button>');
+    $('qeActs').innerHTML = acts.join('');
+    $('qeActs').classList.toggle('hidden', !acts.length);
+  }
+  function qDrawEdit() {
+    var D = S.qd, M = qSums();
+    $('qePpl').querySelector('b').textContent = qtxt(D.people || 0);
+    $('qePpl').classList.toggle('has', D.people > 0);
+    [].forEach.call($('qeDisp').children, function (b) { b.classList.toggle('on', (b.getAttribute('data-q') === '1') === D.disp); });
+    var dl = '';
+    if (D.disp) dl = M.dp === '' ? '<span class="red">אין מחיר לחד פעמי</span>'
+      : D.people > 0 ? bidi(money(M.dp)) + ' לאדם × <span class="num">' + D.people + '</span> = <b>' + bidi(money(M.disp)) + '</b>' : '<span class="red">כמה סועדים? – למעלה</span>';
+    qHtml($('qeDispL'), dl); $('qeDispL').classList.toggle('hidden', !dl);
+    [].forEach.call($('qeDlv').children, function (b) { b.classList.toggle('on', b.getAttribute('data-t') === D.dlvType); });
+    $('qeDlvBox').classList.toggle('hidden', D.dlvType !== 'משלוח');
+    var van = D.dlvType === 'משלוח' && M.van >= QVAN.min;
+    $('qeVan').classList.toggle('hidden', !van);
+    if (van) qHtml($('qeVan'), '<span>🚐 ' + bidi(money(M.van)) + ' בפריטים רגילים (בלי פלטות) – משלוח בוואן מוסיף ' + bidi(money(QVAN.fee)) + '</span>' +
+      (D.vanAdded ? '<span class="qdone">✓ נוסף</span>' : '<button class="chip" id="qeVanAdd"><span class="num">+' + esc(money(QVAN.fee)) + '</span></button>'));
+    qHtml($('qeDiscV'), D.disc ? (D.disc.kind === '%' ? '<span class="num">' + qtxt(D.disc.v) + '%</span> · ' : '') + qNeg(M.off) : 'אין');
+    $('qeDiscB').textContent = D.disc ? '✕' : '＋ הנחה';
+    var rows = [['פריטים', money(M.items)]];
+    if (M.disp) rows.push(['חד פעמי', money(M.disp)]);
+    if (M.dlv) rows.push(['משלוח', money(M.dlv)]);
+    if (M.off) rows.push(['הנחה', null, 'off']);
+    qHtml($('qeSum'), (rows.length > 1 ? '<div class="qsum">' + rows.map(function (r) { return '<div' + (r[2] ? ' class="' + r[2] + '"' : '') + '><span>' + esc(r[0]) + '</span><b>' + (r[1] === null ? qNeg(M.off) : bidi(r[1])) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<div class="ototal"><span>סה״כ</span><b>' + bidi(money(M.total)) + '</b>' + (M.miss ? '<small class="muted">לא כולל ' + esc(lines(M.miss)) + ' בלי מחיר</small>' : '') + '</div>');
+    qHtml($('qeShow'), D.items.length ? '📄 הצעה · ' + bidi(money(M.total)) : '📄 הצעה ללקוח');
+    [].forEach.call($('qeCats').children, function (b) { b.classList.toggle('on', b.getAttribute('data-qc') === S.qeCat); });
+  }
+  function qQty(key) { var it = S.qd.items.filter(function (x) { return keyOf(x) === key; })[0]; return it ? it.qty : 0; }
+  function qPickHtml(d) {   // the order picker's look (pickHtml): one size = one row, more sizes = a row each
+    var zs = qOrderSizes(d);
+    var lbl = function (s) { return (s.he ? qSize(s.he) : 'יחידה') + (s.price !== '' && s.price != null ? ' <i>' + bidi(money(s.price)) + '</i>' : ''); };
+    var head = '<div class="pkn"><b>' + esc(d.he) + '</b><span class="en">' + (d.en ? '<bdi dir="ltr">' + esc(d.en) + '</bdi> · ' : '') + esc(d.cat) + '</span></div>';
+    if (zs.length < 2) {
+      var s = zs[0], key = d.code + '|' + (s ? s.id : '');
+      return '<div class="pk one"><div class="pkm">' + head + '<div class="pzl">' + (s ? lbl(s) : 'יחידה <i>אין גודל ומחיר בגיליון</i>') + '</div></div>' + stepHtml(key, qQty(key)) + '</div>';
+    }
+    return '<div class="pk">' + head + zs.map(function (s) {
+      return '<div class="pz"><span class="pzl">' + lbl(s) + '</span>' + stepHtml(d.code + '|' + s.id, qQty(d.code + '|' + s.id)) + '</div>';
+    }).join('') + '</div>';
+  }
+  function qDrawPick() {
+    var w = nrm(S.qeQ || ''), words = w ? w.split(' ') : [], cat = S.qeCat, skip = qPriceRows(), C = qCat();
+    if (!words.length && !cat) { $('qePick').innerHTML = '<div class="hint muted">חפשו מנה או בחרו קטגוריה</div>'; return; }
+    var list = C.dishes.filter(function (d) {
+      if (skip[d.code] || qIsDisp(d) || (cat && d.cat !== cat)) return false;
+      if (!words.length) return true;
+      var hay = nrm(d.he + ' ' + d.en + ' ' + d.code + ' ' + d.cat + ' ' + (d.sub || '') + ' ' + (((C.catInfo || {})[d.cat] || {}).en || ''));
+      return words.every(function (x) { return hay.indexOf(x) >= 0; });
+    });
+    var more = list.length - 60;
+    $('qePick').innerHTML = list.length ? list.slice(0, 60).map(qPickHtml).join('') + (more > 0 ? '<div class="hint muted">ועוד ' + more + ' – כתבו עוד אות או שתיים</div>' : '')
+      : '<div class="hint muted">לא נמצאה מנה כזו</div>';
+  }
+  function qDrawBasket() {
+    var D = S.qd;
+    $('qeBasketH').textContent = D.items.length ? 'בהצעה · ' + lines(D.items.length) : 'בהצעה';
+    $('qeBasket').innerHTML = D.items.length ? D.items.map(function (it) {
+      var f = qInfo(it), has = f.price !== '' && f.price != null;
+      return '<div class="bk"><div class="main"><div class="name">' + esc(f.he) + (f.size ? ' <span class="muted">· ' + qSize(f.size) + '</span>' : '') + '</div>' +
+        '<div class="sub">' + (has ? (it.qty !== 1 ? bidi(money(f.price)) + ' × <span class="num">' + qtxt(it.qty) + '</span> = ' : '') + bidi(money(qr2(f.price * it.qty))) : '<span class="flag">חסר מחיר</span>') + '</div></div>' +
+        stepHtml(keyOf(it), it.qty) + '</div>';
+    }).join('') : '<div class="hint muted">עוד לא נבחרו פריטים</div>';
+  }
+  function qStep(key, delta, set) {
+    var D = S.qd, it = D.items.filter(function (x) { return keyOf(x) === key; })[0];
+    if (!it) {
+      if (!(delta > 0) && !(set > 0)) return;
+      var k = key.split('|');
+      it = { code: k[0], id: k[1] || '', qty: 0 };
+      D.items.push(it);
+    }
+    it.qty = set != null ? set : Math.max(0, qr2(Number(it.qty) + delta));
+    if (!(it.qty > 0)) D.items.splice(D.items.indexOf(it), 1);
+    var q = it.qty > 0 ? it.qty : 0;
+    [].forEach.call(document.querySelectorAll('#qePick .qty'), function (el) {
+      if (el.getAttribute('data-k') !== key) return;
+      el.classList.toggle('has', q > 0); el.querySelector('b').textContent = qtxt(q);
+    });
+    qDrawBasket(); qDrawEdit();
+  }
+  function qOnStep(e) {
+    var box = e.target.closest('.qty'); if (!box) return;
+    var key = box.getAttribute('data-k'), b = e.target.closest('button');
+    if (b) return qStep(key, Number(b.getAttribute('data-d')));
+    if (e.target.tagName === 'B') {   // tap the number to type it
+      var v = prompt('כמות', qtxt(qQty(key)));
+      if (v == null) return;
+      v = Number(String(v).replace(',', '.'));
+      if (isNaN(v) || v < 0 || v > 999) return toast('כמות לא תקינה', true);
+      qStep(key, 0, qr2(v));
+    }
+  }
+  function qMoneyIn(v) { v = String(v == null ? '' : v).replace(/[₪,\s]/g, ''); return v === '' ? '' : isNaN(Number(v)) || Number(v) < 0 ? null : qr2(v); }
+  function qAskDisp() {   // no price for disposables anywhere: the manager types it once (kept as a setting)
+    if (!(S.user && S.user.manager)) { toast('אין מחיר לחד פעמי – יואל מגדיר אותו פעם אחת', true); return Promise.resolve(false); }
+    var v = prompt('מחיר חד פעמי לאדם ₪ (נשמר להבא)', '');
+    if (v == null) return Promise.resolve(false);
+    v = qMoneyIn(v);
+    if (v === null || v === '') { toast('מחיר לא תקין', true); return Promise.resolve(false); }
+    return call('setQuoteCfg', S.token, { disp: v }).then(function (c) { S.qCfg = c; toast('נשמר: ' + money(v) + ' לאדם'); return true; })
+      .catch(function (e) { toast(e.message, true); return false; });
+  }
+
+  // ---- save, status, copy, order ----
+  function qBusy(on) { $('qeSave').disabled = on; $('qeShow').disabled = on; }
+  function qSave(quiet) {
+    var D = S.qd; if (!D) return Promise.reject(new Error('stop'));
+    if (!D.name.trim()) { toast('חסר שם לקוח', true); $('qeName').focus(); return Promise.reject(new Error('stop')); }
+    if (!D.items.length) { toast('אין פריטים בהצעה', true); $('qeQ').focus(); return Promise.reject(new Error('stop')); }
+    if (D.disp && !(D.people > 0)) { toast('כמה סועדים? חד פעמי מחושב לפי סועדים', true); return Promise.reject(new Error('stop')); }
+    var isNew = !D.no;
+    qBusy(true); if (!quiet) $('qeSave').textContent = 'שומר…';
+    return call('saveQuote', S.token, qOut()).then(function (Q) {
+      qPut(Q);
+      if (S.qd === D) {
+        D.no = Q.no; D.status = Q.status; D.order = Q.order || 0;
+        D.items = Q.items.map(function (x) { return { id: x.id, code: x.code, qty: x.qty, he: x.he, size: x.size, price: x.price }; });
+        D.dispPrice = Q.disp && Q.disp.on ? Q.disp.price : '';
+        D.orig = JSON.stringify(qOut());
+        qDrawHead(); qDrawBasket(); qDrawEdit();
+      }
+      if (!quiet) toast(isNew ? 'הצעה ' + Q.no + ' נשמרה ✓' : 'נשמר ✓');
+      if (S.view === 'viewQuote') qDrawList();
+      return Q;
+    }, function (e) { toast(e.message, true); throw e; }).then(function (Q) { qBusy(false); $('qeSave').textContent = 'שמירה'; return Q; },
+      function (e) { qBusy(false); $('qeSave').textContent = 'שמירה'; throw e; });
+  }
+  function qSetStatus(st) {
+    var D = S.qd; if (!D || !D.no || D.status === st || S.qsBusy) return;
+    S.qsBusy = true; $('qeSt').classList.add('loading');
+    call('setQuoteStatus', S.token, D.no, st).then(function (Q) {
+      qPut(Q); if (S.qd === D) { D.status = Q.status; qDrawHead(); }
+      toast('הצעה ' + Q.no + ': ' + Q.status);
+      if (S.view === 'viewQuote') qDrawList();
+    }).catch(function (e) { toast(e.message, true); })
+      .then(function () { S.qsBusy = false; $('qeSt').classList.remove('loading'); });
+  }
+  function qToOrder() {
+    var D = S.qd; if (!D || !D.no || S.qoBusy) return;
+    if (qDirty()) { toast('קודם שומרים את השינויים', true); return; }
+    if (!D.event) { toast('חסר תאריך אירוע – בלי תאריך אין הזמנה', true); $('qeDate').focus(); return; }
+    if (!confirm('לפתוח הזמנה מהצעה ' + D.no + ' של ' + D.name + '?')) return;
+    S.qoBusy = true;
+    call('quoteToOrder', S.token, D.no).then(function (r) {
+      qPut(r.quote);
+      S.qd = null; $('quoteEdit').classList.add('hidden');
+      if (S.orders) replaceOrder(r.order);
+      S.ordersKind = null;
+      S.oCur = r.order; drawOrder(); $('orderView').classList.remove('hidden'); $('orderView').scrollTop = 0;
+      toast('הזמנה ' + r.order.no + ' נפתחה ✓');
+      if (S.view === 'viewQuote') qDrawList();
+    }).catch(function (e) { toast(e.message, true); }).then(function () { S.qoBusy = false; });
+  }
+
+  // ---- the quote page (A4): the order slip's head and boxes, a priced table, the totals, validity and contact ----
+  var QFIT = [1, 0.93, 0.86, 0.8, 0.74, 0.68];
+  function qLogo(brand) { var k = $('pkardoTpl'), t = brand === 'kardo' && k && k.innerHTML.trim() ? k : $('plogoTpl'); return t ? t.innerHTML.trim() : ''; }
+  function qKd(Q) { var k = $('pkardoTpl'); return Q.brand === 'kardo' && !!(k && k.innerHTML.trim()); }
+  function qFullDay(iso) { var d = dayOf(iso); return d ? 'יום ' + DAYS[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear() : ''; }
+  function qMade(Q) { var d = new Date(Q.created); if (isNaN(d)) d = new Date(); return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); }
+  function qRowsOf(Q) {
+    var rows = sortItems(Q.items).map(function (x) {
+      var has = x.price !== '' && x.price != null;
+      return '<tr><td class="nm">' + esc(x.he) + '</td><td class="sz">' + qSize(x.size) + '</td><td class="c"><span class="num">' + qtxt(x.qty) + '</span></td>' +
+        '<td class="m">' + (has ? bidi(money(x.price)) : '') + '</td><td class="m"><b>' + (has ? bidi(money(qr2(x.price * x.qty))) : '—') + '</b></td></tr>';
+    });
+    if (Q.disp && Q.disp.on && Q.people > 0 && Q.disp.price !== '') rows.push('<tr class="dsp"><td class="nm">חד פעמי</td><td class="sz">לאדם</td><td class="c"><span class="num">' + Q.people + '</span></td>' +
+      '<td class="m">' + bidi(money(Q.disp.price)) + '</td><td class="m"><b>' + bidi(money(qr2(Q.disp.price * Q.people))) + '</b></td></tr>');
+    return rows;
+  }
+  function qTail(Q) {
+    var s = Q.sums || {}, rows = [];
+    if (s.dlv || s.disc) rows.push(['סכום ביניים', money(qr2((s.items || 0) + (s.disp || 0)))]);
+    if (s.dlv) rows.push(['משלוח', money(s.dlv)]);
+    if (s.disc) rows.push(['הנחה' + (Q.disc && Q.disc.kind === '%' ? ' ' + qtxt(Q.disc.v) + '%' : ''), null]);
+    return '<div class="qtot">' + rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + (r[1] === null ? qNeg(s.disc) : bidi(r[1])) + '</b></div>'; }).join('') +
+      '<div class="qgrand"><span>סה״כ לתשלום</span><b>' + bidi(money(Q.total)) + '</b></div></div>' +
+      (Q.note ? '<div class="qnote"><b>הערות:</b> ' + esc(Q.note) + '</div>' : '') +
+      '<div class="qvalid">ההצעה בתוקף ל־<span class="num">' + (Q.valid || 7) + '</span> ימים</div>';
+  }
+  function qMeta(Q) {
+    var b = [['לקוח', esc(Q.name)]];
+    if (Q.phone) b.push(['טלפון', '<span class="num" dir="ltr">' + esc(Q.phone) + '</span>']);
+    if (Q.people) b.push(['סועדים', '<span class="num">' + Q.people + '</span>']);
+    if (Q.event) b.push(['תאריך האירוע', esc(qFullDay(Q.event))]);
+    var dl = Q.dlv && Q.dlv.type === 'משלוח';
+    b.push([dl ? 'משלוח – כתובת' : 'איסוף', esc(dl ? Q.dlv.address || 'ייקבע' : 'מהחנות')]);
+    var span = b.length % 3 === 1 ? 3 : b.length % 3 === 2 ? 2 : 1;
+    return '<div class="smeta qmeta">' + b.map(function (x, i) { return '<div' + (i === b.length - 1 && span > 1 ? ' style="grid-column:span ' + span + '"' : '') + '><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
+  }
+  function qFoot(Q, n, N) {
+    var kd = qKd(Q), I = kd ? DZ_INFO.kardo : DZ_INFO.karve, k = $('pkosherTpl');
+    var bits = kd ? ['<span class="qi">' + DZ_ICON.tel + '<span class="num" dir="ltr">' + esc(I.tel) + '</span></span>', '<span class="qi">' + DZ_ICON.pin + '<span>' + esc(I.a1 + ', ' + I.a2) + '</span></span>']
+      : ['<span class="qi">' + DZ_ICON.tel + '<span class="num" dir="ltr">' + esc(I.tel) + '</span></span>', '<span class="qi">' + DZ_ICON.mail + '<span dir="ltr">' + esc(I.mail) + '</span></span>', '<span class="qi">' + DZ_ICON.web + '<span dir="ltr">' + esc(I.web) + '</span></span>'];
+    return '<div class="qfoot"><div class="qcon">' + bits.join('') + '</div>' + (N > 1 ? '<span class="num qpn">' + (n + 1) + '/' + N + '</span>' : '') +
+      (k ? '<div class="qkos">' + k.innerHTML.trim() + '</div>' : '') + '</div>';
+  }
+  function qPageHtml(Q, rows, tail, n, N, f) {
+    var head = '<div class="sh"><div class="sht"><div class="shno">הצעת מחיר <b class="num">' + Q.no + '</b>' + (n ? '<small> · המשך</small>' : '') + '</div>' +
+      '<div class="shc">' + (n ? '<b>' + esc(Q.name) + '</b> · ' : '') + '<span class="num">' + esc(qMade(Q)) + '</span></div></div><div class="shl">' + qLogo(Q.brand) + '</div></div>';
+    var tbl = rows.length ? '<table class="qtbl"><thead><tr><th class="nm">פריט</th><th class="sz">גודל</th><th class="c">כמות</th><th class="m">מחיר</th><th class="m">סה״כ</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' : '';
+    return '<div class="ppage opage qpage' + (qKd(Q) ? ' kd' : '') + '">' + head + (n ? '' : qMeta(Q)) + '<div class="qbody" style="--f:' + f + '">' + tbl + (tail || '') + '</div>' + qFoot(Q, n, N) + '</div>';
+  }
+  function qFits(m) { var b = m.querySelector('.qbody'); return !!b && b.scrollHeight <= b.clientHeight + 1; }
+  function qPaginate(Q, rows, tail, f) {   // rows carried over page by page; the totals on the last page, never alone
+    var m = $('qpMeasure'), pages = [], rest = rows.slice();
+    while (pages.length < 20) {
+      m.innerHTML = qPageHtml(Q, rest, tail, pages.length, 2, f);
+      if (qFits(m)) { pages.push({ rows: rest, tail: true }); break; }
+      var lo = 1, hi = rest.length;   // the most lines that fit (without the totals)
+      while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); m.innerHTML = qPageHtml(Q, rest.slice(0, mid), '', pages.length, 2, f); if (qFits(m)) lo = mid; else hi = mid - 1; }
+      var k = lo;
+      if (k >= rest.length) k = Math.max(1, rest.length - 3);   // everything fits but not with the totals: a few lines go with them
+      pages.push({ rows: rest.slice(0, k), tail: false }); rest = rest.slice(k);
+    }
+    return pages;
+  }
+  function qLayout() {
+    var Q = S.qp; if (!Q) return;
+    var m = $('qpMeasure'), rows = qRowsOf(Q), tail = qTail(Q), pages = null, f = QFIT[QFIT.length - 1];
+    for (var i = 0; i < QFIT.length && !pages; i++) { m.innerHTML = qPageHtml(Q, rows, tail, 0, 1, QFIT[i]); if (qFits(m)) { pages = [{ rows: rows, tail: true }]; f = QFIT[i]; } }
+    if (!pages) {   // more than one page: as few pages as the smallest text needs, with the biggest text that keeps that number
+      var least = qPaginate(Q, rows, tail, f);
+      for (var j = 0; j < QFIT.length - 1 && !pages; j++) { var pj = qPaginate(Q, rows, tail, QFIT[j]); if (pj.length <= least.length) { pages = pj; f = QFIT[j]; } }
+      if (!pages) pages = least;
+    }
+    m.innerHTML = '';
+    var box = $('qpPages');
+    box.style.setProperty('--pz', 1);
+    box.innerHTML = pages.map(function (p, n) { return qPageHtml(Q, p.rows, p.tail ? tail : '', n, pages.length, f); }).join('');
+    slipFit(box); qFitCells(box);
+    $('qpNote').textContent = pages.length > 1 ? pages.length + ' עמודים' : 'עמוד אחד';
+    qFitPrev();
+  }
+  function qFitCells(root) {   // a dish name stays on one line (like the menus and the slip): a long one gets smaller
+    [].forEach.call(root.querySelectorAll('.qtbl td.nm,.qtbl td.sz'), function (td) {
+      var w = td.clientWidth, sw = td.scrollWidth;
+      if (w > 0 && sw > w + 0.5) td.style.fontSize = (parseFloat(getComputedStyle(td).fontSize) * Math.max(0.55, w / sw * 0.97)).toFixed(2) + 'px';
+    });
+  }
+  function qFitPrev() { $('qpPages').style.setProperty('--pz', Math.min(1, ($('quotePrev').clientWidth - 28) / (210 * MM))); }
+  function qDrawBrand() {
+    var k = $('pkardoTpl');
+    $('qpBrand').innerHTML = k && k.innerHTML.trim() ? BRANDS.map(function (b) {
+      return '<button class="chip' + (b[0] === (S.qp.brand === 'kardo' ? 'kardo' : 'karve') ? ' on' : '') + '" data-qb="' + b[0] + '">' + esc(b[1]) + '</button>';
+    }).join('') : '';
+  }
+  function qPreview(Q) {
+    S.qp = Q;
+    document.body.classList.add('qmode');
+    $('quotePrev').classList.remove('hidden'); $('quotePrev').scrollTop = 0;
+    $('qpInfo').textContent = 'הצעה ' + Q.no;
+    qDrawBrand();
+    $('qpPdf').disabled = true; $('qpNote').textContent = '';
+    $('qpPages').innerHTML = '<div class="empty">מכין את ההצעה…</div>';
+    var seq = S.qpSeq = (S.qpSeq || 0) + 1;
+    fontsReady().then(function () { if (seq !== S.qpSeq) return; qLayout(); $('qpPdf').disabled = false; });
+  }
+  function qClosePrev() { S.qpSeq = (S.qpSeq || 0) + 1; $('quotePrev').classList.add('hidden'); document.body.classList.remove('qmode'); $('qpPages').innerHTML = ''; S.qp = null; }
+  function qShow() {   // save when needed, then the page for the customer
+    var D = S.qd; if (!D) return;
+    var ready = !D.no || qDirty() ? qSave(true) : Promise.resolve(qByNo(D.no));
+    ready.then(function (Q) {
+      if (!Q) return;
+      if (Q.sums && Q.sums.missing && !confirm('יש ' + lines(Q.sums.missing) + ' בלי מחיר. להמשיך?')) return;
+      qPreview(Q);
+    }).catch(function () {});
+  }
+  function qPdf() {   // the same PDF / picture steps as the menus and the order slip
+    var Q = S.qp, box = $('qpPages'), pages = [].slice.call(box.querySelectorAll('.ppage'));
+    if (!Q || !pages.length || ($('pdfPop') && $('pdfPop').classList.contains('busy'))) return;
+    var base = ('הצעת מחיר ' + Q.no + ' – ' + Q.name).replace(/[\\/:*?"<>|]/g, ''), name = base + '.pdf';
+    pdfPop('busy', 'מכין PDF…');
+    var pz = box.style.getPropertyValue('--pz');
+    box.style.setProperty('--pz', 1);
+    pdfLib().then(function (L) {
+      var opt = { scale: 2, style: { margin: '0', boxShadow: 'none' } };
+      return pages.reduce(function (p, el) {
+        return p.then(function (out) { return L.domToCanvas(el, opt).then(function (cv) { out.push(jpegOf(cv)); return out; }); });
+      }, Promise.resolve([]));
+    }).then(function (imgs) {
+      box.style.setProperty('--pz', pz);
+      var blob = pdfOf(imgs), file;
+      try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = blob; file.name = name; }
+      var pics = imgs.map(function (im, i) { return new File([im.bytes], base + (imgs.length > 1 ? ' – עמוד ' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }); });
+      pdfPop('ready', '📄 ' + base, file, pics);
+      if (Q.status === 'טיוטה') {   // the PDF is made to be sent: a draft becomes 'נשלחה' (it can be changed back)
+        call('setQuoteStatus', S.token, Q.no, 'נשלחה').then(function (n) {
+          qPut(n); if (S.qp && S.qp.no === n.no) S.qp.status = n.status;
+          if (S.qd && S.qd.no === n.no) { S.qd.status = n.status; qDrawHead(); }
+          if (S.view === 'viewQuote') qDrawList();
+        }).catch(function () {});
+      }
+    }, function (err) {
+      box.style.setProperty('--pz', pz);
+      console.log('quote pdf: ' + (err && err.message || err));
+      pdfPop('fail', 'לא הצלחתי להכין PDF במכשיר הזה');
+    });
+  }
+
+  // ---- settings (manager): disposables per person, validity days ----
+  function qDrawSet() {
+    var c = S.qCfg || { valid: 7, disp: '' }, lp = qListDisp();
+    $('qsList').innerHTML =
+      '<div class="fline" data-qset="disp"><div class="main"><div class="name">חד פעמי לאדם</div><div class="sub">' +
+        (lp !== '' ? 'מהמחירון (חבילות ושתייה) · משנים בגיליון' : 'כשאין מחיר במחירון · לחיצה לשינוי') + '</div></div>' +
+        '<b class="qsv">' + (lp !== '' ? bidi(money(lp)) : c.disp !== '' && c.disp != null ? bidi(money(c.disp)) : '<span class="flag">אין</span>') + '</b></div>' +
+      '<div class="fline' + ' has" data-qset="valid"><div class="main"><div class="name">ההצעה בתוקף</div><div class="sub">ימים – נכתב בתחתית ההצעה</div></div>' +
+        '<span class="qty has"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + c.valid + '</b><button data-d="1" aria-label="עוד">+</button></span></div>';
+  }
+  function qSetCfg(ch) {
+    return call('setQuoteCfg', S.token, ch).then(function (c) { S.qCfg = c; qDrawSet(); toast('נשמר ✓'); if (S.qd) qDrawEdit(); })
+      .catch(function (e) { toast(e.message, true); qDrawSet(); });
+  }
+
+  mod({
+    name: 'quote',
+    icons: { quote: 'M6 3h9l4 4v14H6z M15 3v4h4 M9 11h7 M9 15h7 M9 19h4' },
+    tile: function () {
+      if (!can('הצעת מחיר')) return null;
+      var sent = S.qList ? S.qList.filter(function (q) { return q.status === 'נשלחה'; }).length : 0;
+      return { v: 'viewQuote', i: 'quote', t: 'הצעות מחיר', s: sent ? '<span class="num">' + sent + '</span> ממתינות לתשובה · PDF ללקוח' : 'אירועים ושבתות · PDF ללקוח' };
+    },
+    views: ['viewQuote'],
+    render: function () { qDrawList(); qLoad(); },   // fetch again each time the page opens: someone else may have changed a quote
+    sheets: [['quoteSet', 'qsBack'], ['quoteEdit', 'qeBack'], ['quotePrev', 'qpBack']],
+    bind: function () {
+      $('qNew').onclick = function () { if (!S.qList) return toast('טוען… עוד רגע'); qOpen(null); };
+      $('qQ').oninput = function () { S.qQ = this.value; qDrawList(); };
+      $('qFilter').onclick = function (e) { var b = e.target.closest('[data-qf]'); if (!b) return; S.qFilter = b.getAttribute('data-qf'); qDrawList(); };
+      $('qList').onclick = function (e) { var c = e.target.closest('[data-qn]'); if (!c) return; var Q = qByNo(Number(c.getAttribute('data-qn'))); if (Q) qOpen(Q); };
+      $('qSet').onclick = function () { qDrawSet(); $('quoteSet').classList.remove('hidden'); };
+      $('qsBack').onclick = function () { $('quoteSet').classList.add('hidden'); };
+      $('qsList').onclick = function (e) {
+        var row = e.target.closest('[data-qset]'); if (!row) return;
+        var c = S.qCfg || { valid: 7, disp: '' };
+        if (row.getAttribute('data-qset') === 'valid') {
+          var d = e.target.closest('[data-d]'), v = c.valid;
+          if (d) v = c.valid + Number(d.getAttribute('data-d'));
+          else if (e.target.tagName === 'B') { var t = prompt('כמה ימים ההצעה בתוקף?', String(c.valid)); if (t == null) return; v = Math.round(Number(t)); }
+          else return;
+          if (!(v >= 1 && v <= 90)) return toast('בין 1 ל־90 ימים', true);
+          if (v !== c.valid) qSetCfg({ valid: v });
+          return;
+        }
+        if (qListDisp() !== '') return toast('המחיר בא מהמחירון – משנים אותו בגיליון');
+        var p = prompt('מחיר חד פעמי לאדם ₪ (ריק = בלי)', c.disp === '' || c.disp == null ? '' : String(c.disp)); if (p == null) return;
+        p = qMoneyIn(p); if (p === null) return toast('מחיר לא תקין', true);
+        qSetCfg({ disp: p });
+      };
+      // the editor
+      $('qeBack').onclick = function () {
+        if (qDirty() && !confirm(S.qd.no ? 'יש שינויים שלא נשמרו. לצאת בלי לשמור?' : 'ההצעה עוד לא נשמרה. לצאת ולמחוק אותה?')) return;
+        S.qd = null; $('quoteEdit').classList.add('hidden');
+      };
+      [['qeName', 'name'], ['qePhone', 'phone'], ['qeAddr', 'address'], ['qeNote', 'note']].forEach(function (x) {
+        $(x[0]).oninput = $(x[0]).onchange = function () { if (S.qd) S.qd[x[1]] = this.value; };
+      });
+      $('qeDate').oninput = $('qeDate').onchange = function () { if (S.qd) S.qd.event = this.value; };
+      $('qeDlvP').oninput = $('qeDlvP').onchange = function () {
+        if (!S.qd) return; var v = qMoneyIn(this.value);
+        this.classList.toggle('bad', v === null); S.qd.dlvPrice = v === null ? '' : v; qDrawEdit();
+      };
+      $('qePpl').onclick = function (e) {
+        var D = S.qd; if (!D) return;
+        var b = e.target.closest('button'), v = D.people || 0;
+        if (b) v = Math.max(0, v + Number(b.getAttribute('data-d')));
+        else if (e.target.tagName === 'B') { var t = prompt('כמה סועדים?', v ? String(v) : ''); if (t == null) return; v = Math.round(Number(String(t).replace(',', '.'))); if (isNaN(v) || v < 0 || v > 5000) return toast('מספר לא תקין', true); }
+        else return;
+        D.people = v; qDrawEdit();
+      };
+      $('qeSt').onclick = function (e) { var b = e.target.closest('[data-qs]'); if (b) qSetStatus(b.getAttribute('data-qs')); };
+      $('qeActs').onclick = function (e) {
+        if (e.target.closest('#qeCopy')) {
+          var D = S.qd, src = qByNo(D.no);
+          if (qDirty() && !confirm('יש שינויים שלא נשמרו בהצעה הזו. לעשות עותק בלי לשמור אותם?')) return;
+          if (src) qOpen(src, true);
+          return;
+        }
+        if (e.target.closest('#qeOrder')) qToOrder();
+      };
+      $('qeDisp').onclick = function (e) {
+        var b = e.target.closest('[data-q]'), D = S.qd; if (!b || !D) return;
+        var on = b.getAttribute('data-q') === '1';
+        if (on && D.dispPrice === '' && qDispNow() === '') { qAskDisp().then(function (okd) { if (okd && S.qd === D) { D.disp = true; qDrawEdit(); } }); return; }
+        D.disp = on; qDrawEdit();
+      };
+      $('qeDlv').onclick = function (e) { var b = e.target.closest('[data-t]'); if (!b || !S.qd) return; S.qd.dlvType = b.getAttribute('data-t'); qDrawEdit(); };
+      $('qeVan').onclick = function (e) {
+        if (!e.target.closest('#qeVanAdd') || !S.qd) return;
+        S.qd.dlvPrice = qr2((Number(S.qd.dlvPrice) || 0) + QVAN.fee); S.qd.vanAdded = true; $('qeDlvP').value = String(S.qd.dlvPrice); qDrawEdit();
+      };
+      $('qeDisc').onclick = function (e) {
+        var D = S.qd; if (!D) return;
+        if (D.disc && e.target.closest('#qeDiscB')) { D.disc = null; qDrawEdit(); return; }
+        var t = prompt('הנחה – סכום בש״ח, או אחוז (למשל 10%)', D.disc ? (D.disc.kind === '%' ? D.disc.v + '%' : String(D.disc.v)) : '');
+        if (t == null) return;
+        t = String(t).trim();
+        if (!t) { D.disc = null; qDrawEdit(); return; }
+        var pc = /%$/.test(t), v = qMoneyIn(t.replace('%', ''));
+        if (v === null || v === '' || (pc && v > 100)) return toast('הנחה לא תקינה', true);
+        D.disc = v > 0 ? { kind: pc ? '%' : '₪', v: v } : null; qDrawEdit();
+      };
+      $('qeQ').oninput = function () { S.qeQ = this.value; if (S.qeCat && S.qeQ.trim()) { S.qeCat = ''; qDrawEdit(); } qDrawPick(); };
+      $('qeCats').onclick = function (e) {
+        var b = e.target.closest('[data-qc]'); if (!b) return; var c = b.getAttribute('data-qc');
+        S.qeCat = S.qeCat === c ? '' : c; S.qeQ = ''; $('qeQ').value = ''; qDrawEdit(); qDrawPick();
+      };
+      $('qeCustom').onclick = function () {   // an item that is not in the list (waiter, special dish…): name, amount, price
+        var D = S.qd; if (!D) return;
+        var he = prompt('שם הפריט'); if (he == null || !he.trim()) return;
+        var q = prompt('כמות', '1'); if (q == null) return;
+        q = Number(String(q).replace(',', '.'));
+        if (!(q > 0) || q > 999) return toast('כמות לא תקינה', true);
+        var p = prompt('מחיר ליחידה ₪', ''); if (p == null) return;
+        p = qMoneyIn(p); if (p === null) return toast('מחיר לא תקין', true);
+        D.items.push({ code: '*', id: 'x' + Date.now(), qty: qr2(q), he: he.trim().slice(0, 60), size: '', price: p });
+        qDrawBasket(); qDrawEdit();
+      };
+      $('qePick').onclick = qOnStep; $('qeBasket').onclick = qOnStep;
+      $('qeSave').onclick = function () { qSave(false).catch(function () {}); };
+      $('qeShow').onclick = qShow;
+      // the preview
+      $('qpBack').onclick = qClosePrev;
+      $('qpBrand').onclick = function (e) {
+        var b = e.target.closest('[data-qb]'); if (!b || !S.qp) return; var v = b.getAttribute('data-qb');
+        if (v === S.qp.brand) return;
+        S.qp.brand = v; store('karve_qbrand', v); qDrawBrand(); qLayout();
+        if (S.qd && S.qd.no === S.qp.no) { S.qd.brand = v; qSave(true).then(function (Q) { if (S.qp && S.qp.no === Q.no) S.qp.brand = Q.brand; }).catch(function () {}); }
+      };
+      $('qpPdf').onclick = qPdf;
+      window.addEventListener('resize', function () { if (!$('quotePrev').classList.contains('hidden')) qFitPrev(); });
+    },
+    reset: function () { S.qList = null; S.qd = null; S.qp = null; S.qCat = null; S.qCfg = null; S.qQ = ''; S.qFilter = 'all'; document.body.classList.remove('qmode'); }
+  });
+  /* — module: shelf — */
+  // ---------- 27.12 ספירת מדף (the salads shelf count) ----------
+  // Yoel: the workers count the salads shelf in the app instead of sending him the numbers. + / – per product, save →
+  // the 'מלאי' tab of the salads sheet, and the 'במדף' column of the coming week's order while it is still a draft.
+  // 'כל המדף' (the usual): a product that was not counted = 0. 'ספירה חלקית': it keeps the last count's number.
+  function shIt(k) { return S.sh ? S.sh.idx[k] : null; }
+  function shNum(v) { var s = String(v == null ? '' : v).trim(), n = Number(s.replace(',', '.')); return s !== '' && !isNaN(n) ? n : null; }
+  function shTouched(x) { return S.shCh[x.k] !== undefined; }
+  function shQ(x) { return shTouched(x) ? S.shCh[x.k] : S.shPart ? (shNum(x.prev) || 0) : 0; }
+  function shN() { return Object.keys(S.shCh || {}).length; }
+  function shSet(r) {
+    r.idx = {}; r.brands = [];
+    if (!r.items.some(function (x) { return x.stock; })) r.items.forEach(function (x) { x.stock = true; });
+    r.items.forEach(function (x) { r.idx[x.k] = x; if (x.stock && x.brand && r.brands.indexOf(x.brand) < 0) r.brands.push(x.brand); });
+    S.sh = r; S.shAt = Date.now();
+  }
+  function shLoad() {
+    var seq = S.shSeq = (S.shSeq || 0) + 1;
+    $('shList').innerHTML = '<div class="empty">טוען את רשימת הסלטים…</div>'; $('shInfo').innerHTML = ''; $('shBrands').innerHTML = ''; $('shBar').classList.add('hidden');
+    call('getShelf', S.token).then(function (r) { if (seq !== S.shSeq) return; shSet(r); S.shCh = {}; shDraw(); })
+      .catch(function (e) { if (seq === S.shSeq) $('shList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function shHead() {
+    Array.prototype.forEach.call($('shMode').children, function (b) { b.classList.toggle('on', (b.getAttribute('data-sm') === 'part') === !!S.shPart); });
+    $('shHint').textContent = S.shPart ? 'מה שלא נספר נשאר כמו בספירה הקודמת' : 'מה שלא נספר = 0 במדף';
+    var r = S.sh; if (!r) return;
+    var last = r.last ? 'ספירה אחרונה: <b>' + esc(dayShort(r.last.iso)) + '</b>' + (r.last.partial ? ' (חלקית)' : '') + (r.last.by ? ' · ' + esc(r.last.by) : '') : 'עוד לא נספר באפליקציה';
+    var to = r.draft && !r.noCol ? 'נכנס להזמנה של <b>' + esc(dayShort(r.tabIso)) + '</b>' : 'אין עדיין הזמנה פתוחה לשבוע הבא – נשמר בלשונית מלאי';
+    $('shInfo').innerHTML = last + ' · ' + to +
+      (r.pending && r.last ? '<div class="review">הספירה האחרונה עוד לא בהזמנה <button class="chip" id="shSync">להכניס</button></div>' : '');
+  }
+  function shChips() {
+    var r = S.sh, n = shN(), st = r.items.filter(function (x) { return x.stock; });
+    if (S.shBrand === '*' && !n) S.shBrand = '';
+    $('shBrands').innerHTML = (n ? '<button class="chip' + (S.shBrand === '*' ? ' on' : '') + '" data-sb="*">נספרו <span class="num">' + n + '</span></button>' : '') +
+      '<button class="chip' + (!S.shBrand ? ' on' : '') + '" data-sb="">הכול <span class="num">' + st.length + '</span></button>' +
+      r.brands.map(function (b) {
+        var c = st.filter(function (x) { return x.brand === b; }).length;
+        return '<button class="chip' + (S.shBrand === b ? ' on' : '') + '" data-sb="' + esc(b) + '">' + esc(b) + ' <span class="num">' + c + '</span></button>';
+      }).join('');
+  }
+  function shLine(x) {
+    var t = shTouched(x), q = shQ(x), pn = shNum(x.prev), bits = [];
+    if (x.sku) bits.push('<span class="num">' + esc(x.sku) + '</span>');
+    if (x.prev !== '' && (t || !S.shPart || pn === null)) bits.push(pn === null ? '<span>קודם: ' + esc(x.prev) + '</span>' : '<span>קודם <span class="num">' + esc(x.prev) + '</span></span>');
+    var txt = !t && S.shPart && x.prev !== '' && pn === null ? '–' : qtxt(q);
+    return '<div class="fline' + (t && q > 0 ? ' has' : '') + '" data-sk="' + esc(x.k) + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + '</div>' +
+      (bits.length ? '<div class="sub">' + bits.join('') + '</div>' : '') + '</div>' +
+      '<span class="qty' + (t ? ' has' : '') + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + txt + '</b><button data-d="1" aria-label="עוד">+</button></span></div>';
+  }
+  function shList() {
+    var r = S.sh, q = nrm(S.shQ || ''), words = q ? q.split(' ') : [], last = null, h = '';
+    var hit = function (x) { if (!words.length) return true; var hay = nrm(x.name + ' ' + x.sku + ' ' + x.brand); return words.every(function (w) { return hay.indexOf(w) >= 0; }); };
+    var inB = function (x) { return !S.shBrand || (S.shBrand === '*' ? shTouched(x) : x.brand === S.shBrand); };
+    r.items.forEach(function (x) {
+      if (!(x.stock || shTouched(x)) || !inB(x) || !hit(x)) return;
+      if (x.sec !== last) { last = x.sec; h += '<div class="sec-title">' + esc(x.sec) + '</div>'; }
+      h += shLine(x);
+    });
+    // a search also finds the products we did not order lately (the long הדר גאולה list…)
+    var extra = words.length && S.shBrand !== '*' ? r.items.filter(function (x) { return !x.stock && !shTouched(x) && inB(x) && hit(x); }).slice(0, 30) : [];
+    if (extra.length) h += '<div class="rmore">לא הוזמנו לאחרונה</div>' + extra.map(shLine).join('');
+    $('shList').innerHTML = h || '<div class="empty">' + (words.length ? 'לא נמצא' : 'אין מוצרים') + '</div>';
+  }
+  function shBar() { var n = shN(); $('shBar').classList.toggle('hidden', !n); $('shSave').textContent = 'שמירה (' + n + ')'; }
+  function shDraw() { if (!S.sh) return; shHead(); shChips(); shList(); shBar(); }
+  function shEl(k) { var a = $('shList').querySelectorAll('[data-sk]'); for (var i = 0; i < a.length; i++) if (a[i].getAttribute('data-sk') === k) return a[i]; return null; }
+  function shSetQ(x, v) {
+    S.shCh[x.k] = Math.max(0, Math.min(9999, Math.round(v)));
+    var el = shEl(x.k);
+    if (el) el.outerHTML = shLine(x); else shList();   // one line, not the whole list (the page stays where it is)
+    shChips(); shBar();
+  }
+  function shDone(r, msg) { shSet(r); S.shCh = {}; shDraw(); toast(msg); }
+  function shSave() {
+    if (S.shBusy || !S.sh) return;
+    var keys = Object.keys(S.shCh); if (!keys.length) return;
+    var part = !!S.shPart;
+    if (!part && !confirm('נספרו ' + keys.length + ' מוצרים. כל מוצר שלא נספר יירשם 0 במדף.\n\nלשמור?')) return;
+    S.shBusy = true; $('shSave').disabled = true;
+    call('saveShelf', S.token, part ? 'part' : 'full', keys.map(function (k) { return { k: k, q: S.shCh[k] }; })).then(function (r) {
+      shDone(r, r.draft && !r.noCol ? 'נשמר ✔ נכנס להזמנה של ' + dayShort(r.tabIso) : 'נשמר בלשונית מלאי ✔');
+    }).catch(function (e) { toast(e.message, true); }).then(function () { S.shBusy = false; $('shSave').disabled = false; });
+  }
+  function shSync() {
+    if (S.shBusy) return;
+    S.shBusy = true;
+    var keep = S.shCh;
+    call('saveShelf', S.token, 'sync', []).then(function (r) { shSet(r); S.shCh = keep; shDraw(); toast('הספירה נכנסה להזמנה ✔'); })
+      .catch(function (e) { toast(e.message, true); }).then(function () { S.shBusy = false; });
+  }
+  mod({
+    name: 'shelf',
+    icons: { shelf: 'M3 11h18 M3 20h18 M5 11V7h4v4 M10.5 11V8h3v3 M15 11V6h4v5 M5 20v-5h5v5 M12 20v-3h3v3 M16.5 20v-4h3v4' },
+    tile: function () {
+      S.shFresh = true;   // the home screen was shown: the next visit starts a new count
+      return can('ספירת מדף') ? { v: 'viewShelf', i: 'shelf', t: 'ספירת מדף', s: 'סלטים ודיפים · כמה יש במדף' } : null;
+    },
+    views: ['viewShelf'],
+    render: function () {
+      if (S.shFresh) { S.shFresh = false; S.sh = null; S.shCh = {}; S.shPart = false; S.shBrand = ''; S.shQ = ''; $('shQ').value = ''; }
+      if (!S.sh || (!shN() && Date.now() - (S.shAt || 0) > 60000)) { shHead(); shLoad(); return; }
+      shDraw();
+    },
+    bind: function () {
+      S.shCh = {};
+      $('shMode').onclick = function (e) { var b = e.target.closest('[data-sm]'); if (!b) return; S.shPart = b.getAttribute('data-sm') === 'part'; if (S.sh) shDraw(); else shHead(); };
+      $('shQ').oninput = function () { S.shQ = this.value; if (S.sh) shList(); };
+      $('shBrands').onclick = function (e) { var b = e.target.closest('[data-sb]'); if (!b || !S.sh) return; var v = b.getAttribute('data-sb'); S.shBrand = S.shBrand === v ? '' : v; shChips(); shList(); };
+      $('shList').onclick = function (e) {
+        var line = e.target.closest('[data-sk]'); if (!line || !S.sh) return;
+        var x = shIt(line.getAttribute('data-sk')); if (!x) return;
+        var d = e.target.getAttribute('data-d');
+        if (d) return shSetQ(x, shQ(x) + Number(d));
+        if (e.target.tagName === 'B') {   // tap the number: type it
+          var v = prompt('כמה יש במדף – ' + (x.name || x.sku), shTouched(x) || S.shPart ? String(shQ(x)) : ''); if (v == null) return;
+          v = v.trim() === '' ? 0 : Number(v.replace(',', '.'));
+          if (isNaN(v) || v < 0 || v > 9999) return toast('כמות לא תקינה', true);
+          shSetQ(x, v);
+        }
+      };
+      $('shSave').onclick = shSave;
+      $('shInfo').onclick = function (e) { if (e.target.closest('#shSync')) shSync(); };
+    },
+    dirty: function () { return shN() > 0; },
+    reset: function () { S.sh = null; S.shCh = {}; S.shPart = false; S.shBrand = ''; S.shQ = ''; S.shBusy = false; }
+  });
+  /* — module: shift — */
+  // ---------- 27.12 shift tasks (משימות משמרת) ----------
+  // Yoel: the opening and closing tasks of each station, ticked on the phone. Tap a task = done (✓ + who + time); tap again =
+  // undo (only the one who ticked it, or the manager). Whoever has 'משימות – עריכה' keeps the list here: add, change, ▲▼, switch off.
+  S.sftPend = {};
+  function sftCanEdit() { return can('משימות – עריכה'); }
+  function sftDefWhen() { return new Date().getHours() < 15 ? 'פתיחה' : 'סגירה'; }
+  function sftKey(st, w, t) { return st + '|' + w + '|' + t; }
+  function sftDone(st, w, t) {
+    var k = sftKey(st, w, t);
+    return S.sft ? S.sft.done.filter(function (x) { return sftKey(x.st, x.when, x.text) === k; })[0] : null;
+  }
+  function sftTasks(st, w, all) { return S.sft ? S.sft.tasks.filter(function (x) { return x.st === st && x.when === w && (all || x.on); }) : []; }
+  function sftProg(w, st) {   // {x: done, y: tasks} – my stations, or one station
+    var x = 0, y = 0;
+    (st ? [st] : (S.sft ? S.sft.stations : [])).forEach(function (s) { sftTasks(s, w).forEach(function (t) { y++; if (sftDone(s, w, t.text)) x++; }); });
+    return { x: x, y: y };
+  }
+  function sftHm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  // ticks still on their way to the sheet stay on screen when another answer comes back first
+  function sftPendApply() {
+    if (!S.sft) return;
+    Object.keys(S.sftPend).forEach(function (k) {
+      var p = S.sftPend[k], d = sftDone(p.st, p.when, p.text);
+      if (p.on && !d) S.sft.done.push({ st: p.st, when: p.when, text: p.text, by: S.sft.me, at: p.at, mine: true });
+      if (!p.on && d) S.sft.done.splice(S.sft.done.indexOf(d), 1);
+    });
+  }
+  function sftTake(r) { S.sftVer = (S.sftVer || 0) + 1; S.sft = r; S.sftAt = Date.now(); sftPendApply(); }
+  function sftRedraw() {
+    if (S.view === 'viewShift') sftDraw();
+    if (S.view === 'viewHome') render();
+    if (S.sftE && !$('sftEdit').classList.contains('hidden')) sftEDraw();
+  }
+  function sftLoad(quiet) {
+    if (S.sftLoading) { S.sftAgain = 1; return; }
+    var ver = S.sftVer || 0;
+    S.sftLoading = 1;
+    call('getShift', S.token).then(function (r) {
+      S.sftAt = Date.now();
+      if ((S.sftVer || 0) !== ver) return;   // a tick was answered meanwhile – that answer is newer
+      S.sft = r; sftPendApply(); sftRedraw();
+    }).catch(function (e) {
+      S.sftAt = Date.now();
+      if (!quiet && S.view === 'viewShift' && !S.sft) $('sftList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+    }).then(function () { S.sftLoading = 0; if (S.sftAgain) { S.sftAgain = 0; sftLoad(true); } });
+  }
+
+  // the page: today's tasks of my station(s) for the chosen part of the day
+  function sftDraw() {
+    var r = S.sft, w = S.sftWhen || sftDefWhen();
+    [].forEach.call($('sftWhen').children, function (b) {
+      var bw = b.getAttribute('data-w'), p = r ? sftProg(bw) : { y: 0 };
+      b.classList.toggle('on', bw === w);
+      b.innerHTML = (bw === 'פתיחה' ? '☀️ ' : '🌙 ') + bw + (p.y ? '<small>' + (p.x === p.y ? '✓ הכול' : '<span class="num">' + p.x + '</span> מתוך <span class="num">' + p.y + '</span>') + '</small>' : '');
+    });
+    $('sftEditBtn').classList.toggle('hidden', !r || !r.edit.length);
+    if (!r) { $('sftList').innerHTML = '<div class="empty">טוען…</div>'; return; }
+    var sts = r.stations, many = sts.length > 1, editor = r.edit.length > 0, h = '', rows = [];
+    if (!sts.some(function (st) { return sftTasks(st, w).length; })) {
+      $('sftList').innerHTML = !sts.length ? '<div class="empty">אין לך עמדה לסמן בה' + (editor ? '<br><button class="primary" id="sftFirst">✏️ עריכת משימות</button>' : '') + '</div>'
+        : editor ? '<div class="empty">עוד אין משימות ' + w + (many ? '' : ' לעמדת ' + esc(sts[0])) + '<br><button class="primary" id="sftFirst">＋ הוספת משימה</button></div>'
+        : '<div class="empty">אין משימות לעמדה הזו עדיין</div>';
+      S.sftRows = []; return;
+    }
+    sts.forEach(function (st) {
+      var L = sftTasks(st, w);
+      if (!L.length && editor) return;   // the editor adds them in "עריכה"; a worker sees that the station has none yet
+      if (many) { var p = sftProg(w, st); h += '<div class="sec-title">עמדת ' + esc(st) + (p.y ? ' · <span class="num">' + p.x + '</span> מתוך <span class="num">' + p.y + '</span>' : '') + '</div>'; }
+      if (!L.length) { h += '<div class="hint muted">אין משימות לעמדה הזו עדיין</div>'; return; }
+      L.forEach(function (t) {
+        var d = sftDone(st, w, t.text), busy = !!S.sftPend[sftKey(st, w, t.text)];
+        h += '<div class="fline sftline' + (d ? ' has' : '') + (busy ? ' wait' : '') + '" data-i="' + rows.length + '"><span class="ck" aria-hidden="true">✓</span>' +
+          '<div class="main"><div class="name">' + esc(t.text) + '</div>' + (d ? '<div class="sub"><span>' + esc(d.by) + ' · <span class="num">' + esc(d.at) + '</span></span></div>' : '') + '</div></div>';
+        rows.push(t);
+      });
+    });
+    S.sftRows = rows;
+    $('sftList').innerHTML = h;
+  }
+  function sftTick(t) {
+    var k = sftKey(t.st, t.when, t.text);
+    if (!S.sft || S.sftPend[k]) return;
+    var d = sftDone(t.st, t.when, t.text);
+    if (d && !d.mine && !S.sft.manager) return toast('סימן/ה ' + d.by + ' – רק ' + d.by + ' או המנהל יכולים לבטל', true);
+    if (d && !d.mine && !confirm('לבטל את הסימון של ' + d.by + '?')) return;
+    S.sftPend[k] = { st: t.st, when: t.when, text: t.text, on: !d, at: sftHm() };
+    sftPendApply(); sftDraw();
+    call('tickShift', S.token, t.st, t.when, t.text, !d).then(function (r) {
+      delete S.sftPend[k]; sftTake(r);
+    }).catch(function (e) {
+      delete S.sftPend[k]; toast(e.message, true);
+      var now = sftDone(t.st, t.when, t.text);   // back to how it was, then ask the sheet
+      if (!d && now) S.sft.done.splice(S.sft.done.indexOf(now), 1);
+      if (d && !now) S.sft.done.push(d);
+      sftLoad(true);
+    }).then(function () { if (S.view === 'viewShift') sftDraw(); });
+  }
+
+  // editing (sheet): one station + part of the day at a time
+  function sftEOpen(st) {
+    var eds = S.sft ? S.sft.edit : [];
+    if (!eds.length) return;
+    S.sftE = { st: eds.indexOf(st) >= 0 ? st : eds[0], w: S.sftWhen || sftDefWhen(), moved: null };
+    $('sftENew').value = '';
+    sftEDraw();
+    $('sftEdit').classList.remove('hidden'); $('sftEdit').scrollTop = 0;
+  }
+  function sftEDraw() {
+    var E = S.sftE; if (!E || !S.sft) return;
+    var eds = S.sft.edit, L = sftTasks(E.st, E.w, true);
+    $('sftESt').classList.toggle('hidden', eds.length < 2);
+    $('sftESt').innerHTML = eds.map(function (st) {
+      var n = sftTasks(st, E.w).length;
+      return '<button class="chip' + (st === E.st ? ' on' : '') + '" data-est="' + esc(st) + '">' + esc(st) + (n ? ' <span class="num">' + n + '</span>' : '') + '</button>';
+    }).join('');
+    [].forEach.call($('sftEWhen').children, function (b) { b.classList.toggle('on', b.getAttribute('data-w') === E.w); });
+    $('sftEInfo').textContent = 'עמדת ' + E.st;
+    $('sftEList').innerHTML = L.length ? L.map(function (t, i) {
+      return '<div class="fline sftrow' + (t.on ? '' : ' off') + '" data-i="' + i + '"><div class="main" data-act="txt"><div class="name">' + esc(t.text) + '</div>' +
+        (t.on ? '' : '<div class="sub"><span>כבויה – העובדים לא רואים אותה</span></div>') + '</div>' +
+        '<button class="chip' + (t.on ? '' : ' on') + '" data-act="on">' + (t.on ? 'כיבוי' : 'הפעלה') + '</button>' +
+        '<span class="qty"><button data-mv="-1" aria-label="למעלה"' + (i ? '' : ' disabled') + '>▲</button><button data-mv="1" aria-label="למטה"' + (i < L.length - 1 ? '' : ' disabled') + '>▼</button></span></div>';
+    }).join('') : '<div class="empty">עוד אין משימות ' + E.w + ' לעמדת ' + esc(E.st) + '<br>כתבו משימה למטה ולחצו „הוספה”</div>';
+  }
+  function sftEFlush() {   // ▲▼ are saved together, a moment after the last tap
+    clearTimeout(S.sftMoveT);
+    var m = S.sftE && S.sftE.moved;
+    if (!m) return Promise.resolve();
+    S.sftE.moved = null;
+    return call('orderShift', S.token, m.st, m.w, sftTasks(m.st, m.w, true).map(function (t) { return t.text; }))
+      .then(function (r) { if (!S.sftE || !S.sftE.moved) { sftTake(r); sftRedraw(); } })
+      .catch(function (e) { toast(e.message, true); sftLoad(true); });
+  }
+  function sftEMove(i, d) {
+    var E = S.sftE, L = sftTasks(E.st, E.w, true), j = i + d;
+    if (j < 0 || j >= L.length) return;
+    var T = S.sft.tasks, a = T.indexOf(L[i]), b = T.indexOf(L[j]), x = T[a];
+    T[a] = T[b]; T[b] = x;
+    E.moved = { st: E.st, w: E.w };
+    sftEDraw();
+    clearTimeout(S.sftMoveT); S.sftMoveT = setTimeout(sftEFlush, 900);
+  }
+  function sftESave(t) {
+    if (S.sftEBusy) return Promise.resolve(false);
+    S.sftEBusy = 1; $('sftEList').classList.add('loading');
+    return sftEFlush().then(function () { return call('saveShiftTask', S.token, t); }).then(function (r) {
+      sftTake(r); sftRedraw(); return true;
+    }).catch(function (e) { toast(e.message, true); return false; })
+      .then(function (okk) { S.sftEBusy = 0; $('sftEList').classList.remove('loading'); return okk; });
+  }
+  function sftEAdd() {
+    var v = $('sftENew').value.replace(/\s+/g, ' ').trim();
+    if (!v) { $('sftENew').focus(); return; }
+    sftESave({ st: S.sftE.st, when: S.sftE.w, text: v }).then(function (okk) {
+      if (!okk) return;
+      $('sftENew').value = ''; toast('נוספה ✔');
+      var L = $('sftEList').children; if (L.length) L[L.length - 1].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  mod({
+    name: 'shift',
+    icons: { shift: 'M9 3h6v3H9z M8 4.5H5.5v16.5h13V4.5H16 M8.5 13l2.5 2.5 4.5-4.5' },
+    tile: function () {
+      if (!can('עמדה') && !sftCanEdit()) return null;
+      S.sftEnter = 1;
+      if (!S.sftLoading && (!S.sft || Date.now() - (S.sftAt || 0) > 60000)) sftLoad(true);
+      var s = 'פתיחה וסגירה · לסמן מה נעשה';
+      if (S.sft) {
+        var w = sftDefWhen(), p = sftProg(w);
+        s = p.y ? w + ' · ' + (p.x === p.y ? '✓ הכול בוצע' : '<span class="num">' + p.x + '</span> מתוך <span class="num">' + p.y + '</span>')
+          : S.sft.edit.length ? 'עוד אין משימות – להוסיף' : 'אין משימות לעמדה עדיין';
+      }
+      return { v: 'viewShift', i: 'shift', t: 'משימות משמרת', s: s };
+    },
+    views: ['viewShift'],
+    render: function () {
+      if (S.sftEnter) { S.sftEnter = 0; S.sftWhen = sftDefWhen(); sftLoad(); }
+      sftDraw();
+    },
+    bind: function () {
+      $('sftWhen').onclick = function (e) { var b = e.target.closest('[data-w]'); if (!b) return; S.sftWhen = b.getAttribute('data-w'); sftDraw(); };
+      $('sftList').onclick = function (e) {
+        if (e.target.closest('#sftFirst')) return sftEOpen((S.sft.stations[0]) || '');
+        var l = e.target.closest('[data-i]'); if (l && S.sftRows) sftTick(S.sftRows[+l.getAttribute('data-i')]);
+      };
+      $('sftEditBtn').onclick = function () { sftEOpen(S.sft && S.sft.stations[0]); };
+      $('sftBack').onclick = function () {
+        if ($('sftENew').value.trim() && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
+        sftEFlush(); $('sftEdit').classList.add('hidden'); S.sftE = null;
+        if (S.view === 'viewShift') sftDraw();
+      };
+      $('sftESt').onclick = function (e) { var b = e.target.closest('[data-est]'); if (!b || !S.sftE) return; sftEFlush(); S.sftE.st = b.getAttribute('data-est'); sftEDraw(); };
+      $('sftEWhen').onclick = function (e) { var b = e.target.closest('[data-w]'); if (!b || !S.sftE) return; sftEFlush(); S.sftE.w = b.getAttribute('data-w'); sftEDraw(); };
+      $('sftEList').onclick = function (e) {
+        var row = e.target.closest('[data-i]'); if (!row || !S.sftE || S.sftEBusy) return;
+        var E = S.sftE, i = +row.getAttribute('data-i'), t = sftTasks(E.st, E.w, true)[i]; if (!t) return;
+        var mv = e.target.closest('[data-mv]'); if (mv) return mv.disabled ? null : sftEMove(i, +mv.getAttribute('data-mv'));
+        var act = e.target.closest('[data-act]'), a = act && act.getAttribute('data-act');
+        if (a === 'on') return sftESave({ st: E.st, when: E.w, text: t.text, was: t.text, on: !t.on });
+        if (a === 'txt') {
+          var v = prompt('עריכת המשימה', t.text); if (v == null) return;
+          v = v.replace(/\s+/g, ' ').trim();
+          if (!v) return toast('כדי שהמשימה לא תופיע – כיבוי');
+          if (v !== t.text) sftESave({ st: E.st, when: E.w, text: v, was: t.text });
+        }
+      };
+      $('sftEAdd').onclick = sftEAdd;
+      $('sftENew').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); sftEAdd(); } };
+      $('refreshBtn').addEventListener('click', function () { if (S.view === 'viewShift') sftLoad(); });
+    },
+    sheets: [['sftEdit', 'sftBack']],
+    reset: function () { clearTimeout(S.sftMoveT); S.sft = null; S.sftAt = 0; S.sftPend = {}; S.sftE = null; S.sftRows = null; S.sftLoading = 0; S.sftAgain = 0; }
+  });
+  /* — module: stock — */
+  // ---------- 27.12 stock in several storages (מלאי) ----------
+  // Yoel: "stock in several storages (meat etc.)": add, take, move between storages, low-stock warning, who took what.
+  // The sheet is the only source: 'מלאי מחסנים' (one row per item per storage) and 'תנועות מלאי' (every move).
+  // 'מלאי' = see + move; 'מלאי – ניהול' = also add / change items and storages, minimums (the manager has both).
+  var STLOW = '!low';
+  function stkSee() { return can('מלאי') || can('מלאי – ניהול'); }
+  function stkMan() { return can('מלאי – ניהול'); }
+  function stkLow(x) { return x.min !== '' && x.min > 0 && x.q < x.min; }
+  function stkStep(u) { return /ק.?ג|ליטר|גרם/.test(u || '') ? 0.5 : 1; }
+  function stkU(u) { return u ? ' ' + u : ''; }
+  function stkHeb(s) { return /^[א-ת]/.test(s); }
+  function stkIn(s) { return stkHeb(s) ? 'ב' + s.replace(/^ה(?=[א-ת])/, '') : 'ב־' + s; }     // 'במקרר בשר'
+  function stkTo(s) { return stkHeb(s) ? 'ל' + s.replace(/^ה(?=[א-ת])/, '') : 'אל ' + s; }    // 'למקפיא'
+  function stkFrom(s) { return stkHeb(s) ? 'מ' + s : 'מ־' + s; }                               // 'ממקרר בשר'
+  function stkN(n) { return '<span class="num">' + qtxt(n) + '</span>'; }
+  function stkSgn(n) { return n > 0 ? '+' + qtxt(n) : n < 0 ? '−' + qtxt(-n) : '0'; }
+  function stkAmt(q, u, red, txt) { return '<span class="fgo' + (red ? ' g3' : '') + '"><b class="num">' + (txt || qtxt(q)) + '</b><i>' + esc(u || '') + '</i></span>'; }
+  function stkOrd(s) { var i = S.stk.stores.indexOf(s); return i < 0 ? 999 : i; }
+  function stkRowsOf(n) { return S.stk.rows.filter(function (x) { return x.n === n; }).sort(function (a, b) { return stkOrd(a.s) - stkOrd(b.s); }); }
+  function stkRow(s, n) { return S.stk.rows.filter(function (x) { return x.s === s && x.n === n; })[0] || null; }
+  function stkUnitOf(n) { var r = S.stk ? S.stk.rows.filter(function (x) { return x.n === n; })[0] : null; return r ? r.u : ''; }
+  function stkSub() {
+    var n = S.stk ? S.stk.low : 0;
+    return n ? '<span class="red">' + n + '</span> מתחת למינימום · מה יש בכל מחסן' : 'מה יש בכל מחסן · קבלה, הוצאה וספירה';
+  }
+  function stkLoad() {
+    if (S.stkBusy) return S.stkBusy;
+    var tok = S.token;
+    S.stkBusy = call('getStock', tok).then(function (r) {
+      if (S.token !== tok) return;   // logged out meanwhile
+      S.stk = r; S.stkAt = Date.now(); S.stkBusy = null;
+      if (S.view === 'viewStock') stkDraw();
+      var t = document.querySelector('#homeGrid [data-go="viewStock"] small'); if (t) t.innerHTML = stkSub();
+    }, function (e) {
+      if (S.token !== tok) return;
+      S.stkAt = Date.now(); S.stkBusy = null;
+      if (S.view === 'viewStock' && !S.stk) $('stkList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+    });
+    return S.stkBusy;
+  }
+
+  // the page: storages on top, one line per item (red = below its minimum)
+  function stkItems() {
+    var by = {}, out = [];
+    S.stk.rows.forEach(function (x) {
+      var it = by[x.n]; if (!it) { it = by[x.n] = { n: x.n, u: x.u, rows: [], q: 0, low: false }; out.push(it); }
+      it.rows.push(x); it.q = Math.round((it.q + x.q) * 100) / 100; if (stkLow(x)) it.low = true;
+    });
+    out.forEach(function (it) { it.rows.sort(function (a, b) { return stkOrd(a.s) - stkOrd(b.s); }); });
+    return out.sort(function (a, b) { return a.n.localeCompare(b.n, 'he'); });
+  }
+  function stkItemLine(it) {
+    var sub = it.rows.length === 1 ? esc(it.rows[0].s) + (it.rows[0].min !== '' ? ' · מינימום ' + stkN(it.rows[0].min) : '')
+      : it.rows.map(function (x) { return '<span' + (stkLow(x) ? ' class="red"' : '') + '>' + esc(x.s) + ' ' + stkN(x.q) + '</span>'; }).join(' · ');
+    return '<div class="hrow' + (it.low ? ' ret' : '') + '" data-sn="' + esc(it.n) + '" data-ss=""><div class="main"><div class="name">' + esc(it.n) + '</div>' +
+      '<div class="sub">' + sub + '</div></div>' + stkAmt(it.q, it.u, it.low && it.rows.length === 1) + '</div>';   // the total is red only when it is the low storage itself
+  }
+  function stkRowLine(x, withStore) {
+    var bits = [], low = stkLow(x);
+    if (withStore) bits.push(esc(x.s));
+    if (x.min !== '') bits.push('מינימום ' + stkN(x.min) + (low ? ' · <span class="red">חסר ' + stkN(x.min - x.q) + '</span>' : ''));
+    if (x.note) bits.push(esc(x.note));
+    return '<div class="hrow' + (low ? ' ret' : '') + '" data-sn="' + esc(x.n) + '" data-ss="' + esc(x.s) + '"><div class="main"><div class="name">' + esc(x.n) + '</div>' +
+      (bits.length ? '<div class="sub">' + bits.join(' · ') + '</div>' : '') + '</div>' + stkAmt(x.q, x.u, low) + '</div>';
+  }
+  function stkDraw() {
+    var d = S.stk; if (!d) return;
+    if (S.stkStore && S.stkStore !== STLOW && d.stores.indexOf(S.stkStore) < 0) S.stkStore = '';
+    $('stkNew').classList.toggle('hidden', !stkMan());
+    var chips = [['', 'הכול'], [STLOW, '⚠ מה חסר']].concat(d.stores.map(function (s) { return [s, s]; }));
+    $('stkChips').innerHTML = chips.map(function (c) {
+      return '<button class="chip' + (c[0] === STLOW ? ' bad' : '') + ((S.stkStore || '') === c[0] ? ' on' : '') + '" data-st="' + esc(c[0]) + '">' + esc(c[1]) +
+        (c[0] === STLOW && d.low ? ' ' + stkN(d.low) : '') + '</button>';
+    }).join('') + (stkMan() ? '<button class="chip" id="stkStoresBtn">✎ מחסנים</button>' : '');
+    var q = nrm(S.stkQ || ''), hit = function (n) { return !q || nrm(n).indexOf(q) >= 0; }, html, empty;
+    var byName = function (a, b) { return a.n.localeCompare(b.n, 'he'); };
+    if (!S.stkStore) {
+      html = stkItems().filter(function (it) { return hit(it.n); }).map(stkItemLine).join('');
+      empty = d.rows.length ? 'לא נמצא' : (stkMan() ? 'עוד אין פריטים במלאי – ＋ פריט כדי להתחיל' : 'עוד אין פריטים במלאי');
+    } else if (S.stkStore === STLOW) {
+      html = d.rows.filter(function (x) { return stkLow(x) && hit(x.n); }).sort(function (a, b) { return stkOrd(a.s) - stkOrd(b.s) || byName(a, b); })
+        .map(function (x) { return stkRowLine(x, true); }).join('');
+      empty = q ? 'לא נמצא' : 'הכול מעל המינימום ✔';
+    } else {
+      html = d.rows.filter(function (x) { return x.s === S.stkStore && hit(x.n); }).sort(byName).map(function (x) { return stkRowLine(x, false); }).join('');
+      empty = q ? 'לא נמצא' : 'אין פריטים ' + stkIn(S.stkStore);
+    }
+    $('stkList').innerHTML = html || '<div class="empty">' + esc(empty) + '</div>';
+  }
+
+  // ---------- one item: קבלה / הוצאה / העברה / ספירה ----------
+  function stkOpen(n, s) {
+    var rows = stkRowsOf(n); if (!rows.length) return;
+    var kind = S.stkKind || 'הוצאה', has = function (st) { return st && rows.some(function (x) { return x.s === st; }); };
+    var from = has(s) ? s : has(S.stkStore) ? S.stkStore : (kind === 'הוצאה' || kind === 'העברה') ? rows.slice().sort(function (a, b) { return b.q - a.q; })[0].s : rows[0].s;
+    S.stkM = { n: n, u: rows[0].u, kind: kind, from: from, to: '', q: 0, op: '', sig: '' };
+    if (kind === 'ספירה') S.stkM.q = stkRow(from, n).q;
+    $('stkmNote').value = '';
+    stkmDraw();
+    $('stkMove').classList.remove('hidden'); $('stkMove').scrollTop = 0;
+  }
+  function stkmCur() { var M = S.stkM; return M ? stkRow(M.from, M.n) : null; }
+  function stkmDirty() {
+    var M = S.stkM, c = stkmCur(); if (!M) return false;
+    return !!$('stkmNote').value.trim() || (M.kind === 'ספירה' ? !!c && M.q !== c.q : M.q > 0);
+  }
+  function stkmDraw() {
+    var M = S.stkM; if (!M) return;
+    var rows = stkRowsOf(M.n);
+    if (!rows.length) { $('stkMove').classList.add('hidden'); S.stkM = null; toast('הפריט כבר לא ברשימה', true); return; }
+    var cur = stkmCur(); if (!cur) { M.from = rows[0].s; cur = rows[0]; if (M.kind === 'ספירה') M.q = cur.q; }
+    M.u = cur.u;
+    var u = stkU(M.u), tot = 0; rows.forEach(function (x) { tot += x.q; });
+    $('stkmH').textContent = M.n;
+    $('stkmInfo').innerHTML = 'יש ' + '<b>' + stkN(tot) + esc(u) + '</b>' + (rows.length > 1 ? ' בסך הכול' : ' ' + esc(stkIn(rows[0].s)));
+    $('stkmEdit').classList.toggle('hidden', !stkMan());
+    Array.prototype.forEach.call($('stkmKind').children, function (b) { b.classList.toggle('on', b.getAttribute('data-k') === M.kind); });
+    $('stkmFromH').textContent = { 'קבלה': 'לאיזה מחסן נכנס', 'הוצאה': 'מאיזה מחסן', 'העברה': 'מאיזה מחסן', 'ספירה': 'איזה מחסן ספרת' }[M.kind];
+    $('stkmFrom').innerHTML = rows.map(function (x) {
+      return '<button class="chip' + (x.s === M.from ? ' on' : '') + '" data-sf="' + esc(x.s) + '">' + esc(x.s) + ' · ' + stkN(x.q) + '</button>';
+    }).join('');
+    $('stkmToBox').classList.toggle('hidden', M.kind !== 'העברה');
+    if (M.to === M.from) M.to = '';
+    if (M.kind === 'העברה') $('stkmTo').innerHTML = S.stk.stores.filter(function (s) { return s !== M.from; }).map(function (s) {
+      var r = stkRow(s, M.n);
+      return '<button class="chip' + (s === M.to ? ' on' : '') + '" data-sto="' + esc(s) + '">' + esc(s) + (r ? ' · ' + stkN(r.q) : '') + '</button>';
+    }).join('');
+    $('stkmQH').textContent = M.kind === 'ספירה' ? 'כמה יש בפועל' : 'כמה';
+    $('stkmNum').textContent = qtxt(M.q);
+    $('stkmQty').classList.toggle('has', M.q > 0);
+    // what it will be after saving
+    var msg = '', ok = M.q > 0, after, lowTxt = function (a) { return cur.min !== '' && cur.min > 0 && a < cur.min ? ' · <span class="red">מתחת למינימום (' + stkN(cur.min) + ')</span>' : ''; };
+    var will = function (st, a, stay) { return esc(stkIn(st)) + ' ' + (stay ? (a === 1 ? 'יישאר ' : 'יישארו ') : (a === 1 ? 'יהיה ' : 'יהיו ')) + '<b>' + stkN(a) + esc(u) + '</b>'; };
+    if (M.kind === 'קבלה') { if (ok) msg = will(M.from, cur.q + M.q, false); }
+    else if (M.kind === 'ספירה') {
+      ok = true; var diff = Math.round((M.q - cur.q) * 100) / 100;
+      msg = diff === 0 ? 'כמו שרשום ✔' : 'רשום ' + stkN(cur.q) + esc(u) + ' · הפרש <b class="num">' + stkSgn(diff) + '</b>';
+    } else if (M.q > cur.q) {
+      ok = false; msg = '<span class="red">' + (cur.q > 0 ? 'יש רק ' + stkN(cur.q) + esc(u) + ' ' + esc(stkIn(M.from)) + ' – אם בפועל יש יותר, לעשות ספירה' : 'לפי הרשימה אין ' + esc(stkIn(M.from)) + ' – אם בפועל יש, לעשות ספירה') + '</span>';
+    } else if (ok) {
+      after = Math.round((cur.q - M.q) * 100) / 100;
+      msg = (after === 0 ? 'לא יישאר כלום ' + esc(stkIn(M.from)) : will(M.from, after, true)) + lowTxt(after);
+      if (M.kind === 'העברה') {
+        if (!M.to) { ok = false; msg = 'לבחור לאן להעביר'; }
+        else { var tr = stkRow(M.to, M.n); msg += ' · ' + will(M.to, Math.round(((tr ? tr.q : 0) + M.q) * 100) / 100, false); }
+      }
+    }
+    $('stkmAfter').innerHTML = msg;
+    $('stkmSave').disabled = !ok || !!S.stkmBusy;
+  }
+  function stkmSetQ(v) {
+    var M = S.stkM; if (!M) return;
+    M.q = Math.max(0, Math.min(99999, Math.round(v * 100) / 100));
+    stkmDraw();
+  }
+  function stkmSave() {
+    var M = S.stkM; if (!M || S.stkmBusy) return;
+    var note = $('stkmNote').value.trim(), sig = JSON.stringify([M.n, M.kind, M.from, M.to, M.q, note]);
+    if (!M.op || M.sig !== sig) { M.op = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); M.sig = sig; }   // the same save sent again = written once
+    S.stkmBusy = true; $('stkmSave').disabled = true; $('stkmSave').textContent = 'שומר…';
+    call('moveStock', S.token, { op: M.op, item: M.n, kind: M.kind, from: M.from, to: M.kind === 'העברה' ? M.to : '', q: M.q, note: note }).then(function (r) {
+      S.stk = r; S.stkAt = Date.now(); S.stkM = null; $('stkMove').classList.add('hidden'); stkDraw();
+      var x = r.done || {}, u = stkU(x.unit);
+      toast(x.again ? 'כבר נשמר ✔' : 'נשמר ✔ · ' + stkIn(x.from) + ' ' + qtxt(x.after) + u + (x.to ? ' · ' + stkIn(x.to) + ' ' + qtxt(x.toAfter) + u : '') + (x.low ? ' · ⚠ מתחת למינימום' : ''));
+    }).catch(function (e) { toast(e.message, true); })
+      .then(function () { S.stkmBusy = false; $('stkmSave').textContent = 'שמירה'; if (S.stkM) stkmDraw(); });
+  }
+
+  // ---------- who took what: the last 50 moves, of one item or of all ----------
+  function stkLogOpen(q) {
+    S.stkL = { q: q || '', lines: null, seq: 0 };
+    $('stklQ').value = q || '';
+    $('stkLog').classList.remove('hidden'); $('stkLog').scrollTop = 0;
+    stkLogLoad();
+  }
+  function stkLogLoad() {
+    var L = S.stkL; if (!L) return;
+    var seq = L.seq = L.seq + 1;
+    $('stklList').innerHTML = '<div class="empty">טוען…</div>'; $('stklInfo').textContent = '';
+    call('getStockLog', S.token, L.q).then(function (r) { if (S.stkL !== L || seq !== L.seq) return; L.lines = r.lines; stkLogDraw(); })
+      .catch(function (e) { if (S.stkL === L && seq === L.seq) $('stklList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function stkLogLine(e) {
+    var u = stkUnitOf(e.n), out = e.k === 'הוצאה', sub, num;
+    if (e.k === 'העברה' && e.to) { sub = 'העברה ' + esc(stkFrom(e.s)) + ' ' + esc(stkTo(e.to)); num = qtxt(e.ch); }
+    else if (e.k === 'ספירה') { sub = 'ספירה ' + esc(stkIn(e.s)) + ' · ' + (e.ch ? 'הפרש <span class="num">' + stkSgn(e.ch) + '</span>' : 'בלי שינוי'); num = qtxt(e.after); }
+    else { sub = esc(e.k) + ' · ' + esc(e.s); num = stkSgn(e.ch); }
+    sub += ' · ' + esc(e.by) + (e.note ? ' · ' + esc(e.note) : '');
+    return '<div class="hrow' + (out ? ' ret' : '') + '" data-ln="' + esc(e.n) + '"><div class="hd"><b>' + esc(e.d) + '</b><br>' + esc(e.t) + '</div>' +
+      '<div class="main"><div class="name">' + esc(e.n) + '</div><div class="sub">' + sub + '</div></div>' + stkAmt(0, u, out, num) + '</div>';
+  }
+  function stkLogDraw() {
+    var L = S.stkL; if (!L || !L.lines) return;
+    $('stklInfo').textContent = L.lines.length >= 50 ? '50 האחרונות' : '';
+    $('stklList').innerHTML = L.lines.map(stkLogLine).join('') || '<div class="empty">' + (L.q ? 'אין תנועות של „' + esc(L.q) + '”' : 'עוד אין תנועות') + '</div>';
+  }
+
+  // ---------- manage: add / change an item ----------
+  function stkiSig() { var I = S.stkI; return I ? JSON.stringify([$('stkiName').value.trim(), I.unit, Object.keys(I.keep).sort().map(function (k) { return k + '=' + I.keep[k]; })]) : ''; }
+  function stkiOpen(n) {
+    var rows = n ? stkRowsOf(n) : [], keep = {};
+    rows.forEach(function (x) { keep[x.s] = x.min === '' ? 0 : x.min; });
+    if (!n && S.stkStore && S.stkStore !== STLOW) keep[S.stkStore] = 0;   // a new item starts in the storage on screen
+    S.stkI = { was: n || '', unit: rows.length ? rows[0].u : '', keep: keep };
+    $('stkiName').value = n || '';
+    S.stkI.start = stkiSig();
+    stkiDraw();
+    $('stkItem').classList.remove('hidden'); $('stkItem').scrollTop = 0;
+    if (!n) setTimeout(function () { $('stkiName').focus(); }, 50);
+  }
+  function stkiDraw() {
+    var I = S.stkI, d = S.stk; if (!I) return;
+    $('stkiH').textContent = I.was ? 'עריכת פריט' : 'פריט חדש';
+    $('stkiInfo').textContent = I.was ? 'שינוי שם / יחידה / מחסנים' : '';
+    var units = d.units.slice(); if (I.unit && units.indexOf(I.unit) < 0) units.push(I.unit);
+    $('stkiUnit').innerHTML = units.map(function (x) { return '<button class="chip' + (x === I.unit ? ' on' : '') + '" data-un="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') +
+      '<button class="chip" data-un="">＋ אחר</button>';
+    $('stkiStores').innerHTML = d.stores.map(function (s) {
+      var on = I.keep[s] !== undefined, r = I.was ? stkRow(s, I.was) : null;
+      var sub = on ? (r ? 'יש ' + stkN(r.q) + esc(stkU(I.unit || r.u)) + ' · ' : '') + 'מינימום:' : 'לא שומרים כאן';
+      return '<div class="fline' + (on ? ' has' : '') + '" data-ks="' + esc(s) + '"><div class="main"><div class="name">' + (on ? '✓ ' : '') + esc(s) + '</div><div class="sub">' + sub + '</div></div>' +
+        (on ? '<span class="qty' + (I.keep[s] ? ' has' : '') + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + qtxt(I.keep[s]) + '</b><button data-d="1" aria-label="עוד">+</button></span>'
+          : '<button class="chip" data-add="1">＋ כאן</button>') + '</div>';
+    }).join('');
+    $('stkiSave').disabled = !!S.stkiBusy || stkiSig() === I.start;
+  }
+  function stkiSave() {
+    var I = S.stkI; if (!I || S.stkiBusy) return;
+    var name = $('stkiName').value.trim().replace(/\s+/g, ' ');
+    if (!name) { toast('חסר שם לפריט', true); $('stkiName').focus(); return; }
+    if (!I.unit) return toast('לבחור יחידה', true);
+    var keep = S.stk.stores.filter(function (s) { return I.keep[s] !== undefined; }).map(function (s) { return { s: s, min: I.keep[s] || '' }; });
+    if (!keep.length) return toast('לבחור לפחות מחסן אחד', true);
+    S.stkiBusy = true; $('stkiSave').disabled = true;
+    call('saveStockItem', S.token, { was: I.was, name: name, unit: I.unit, keep: keep }).then(function (r) {
+      S.stk = r; S.stkAt = Date.now(); S.stkI = null; $('stkItem').classList.add('hidden');
+      if (S.stkM) { if (S.stkM.n === I.was) S.stkM.n = r.item; stkmDraw(); }
+      stkDraw(); toast(r.item + ': נשמר ✔');
+    }).catch(function (e) { toast(e.message, true); })
+      .then(function () { S.stkiBusy = false; if (S.stkI) stkiDraw(); });
+  }
+
+  // ---------- manage: storages (add / rename / delete an empty one) ----------
+  function stksDraw() {
+    var d = S.stk; if (!d) return;
+    $('stksList').innerHTML = d.stores.map(function (s) {
+      var rows = d.rows.filter(function (x) { return x.s === s; }), low = rows.filter(stkLow).length;
+      return '<div class="wcard" data-sv="' + esc(s) + '"><div class="main"><div class="name">' + esc(s) + ' <span class="muted">✎</span></div><div class="sub">' +
+        (rows.length ? lines(rows.length) + (low ? ' · <span class="red">' + low + ' מתחת למינימום</span>' : '') : 'ריק') + '</div></div>' +
+        (rows.length || d.stores.length < 2 ? '' : '<button class="chip bad" data-sdel="1">מחיקה</button>') + '</div>';
+    }).join('');
+  }
+  function stksSave(st, ok) {
+    if (S.stksBusy) return;
+    S.stksBusy = true;
+    call('saveStockStore', S.token, st).then(function (r) {
+      S.stk = r; S.stkAt = Date.now(); stksDraw(); stkDraw(); toast(ok);
+    }).catch(function (e) { toast(e.message, true); }).then(function () { S.stksBusy = false; });
+  }
+
+  function stkBind() {
+    $('stkChips').onclick = function (e) {
+      if (e.target.closest('#stkStoresBtn')) { stksDraw(); $('stkStores').classList.remove('hidden'); $('stkStores').scrollTop = 0; return; }
+      var b = e.target.closest('[data-st]'); if (!b) return;
+      S.stkStore = b.getAttribute('data-st'); stkDraw();
+    };
+    $('stkQ').oninput = function () { S.stkQ = this.value; stkDraw(); };
+    $('stkList').onclick = function (e) { var l = e.target.closest('[data-sn]'); if (l && S.stk) stkOpen(l.getAttribute('data-sn'), l.getAttribute('data-ss')); };
+    $('stkNew').onclick = function () { if (S.stk) stkiOpen(''); };
+    $('stkLogBtn').onclick = function () { stkLogOpen(''); };
+    // one item
+    $('stkmBack').onclick = function () {
+      if (stkmDirty() && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
+      $('stkMove').classList.add('hidden'); S.stkM = null;
+    };
+    $('stkmKind').onclick = function (e) {
+      var b = e.target.closest('[data-k]'), M = S.stkM; if (!b || !M) return;
+      var k = b.getAttribute('data-k'), c = stkmCur(); if (k === M.kind) return;
+      if (k === 'ספירה') M.q = c ? c.q : 0; else if (M.kind === 'ספירה') M.q = 0;
+      M.kind = S.stkKind = k; stkmDraw();
+    };
+    $('stkmFrom').onclick = function (e) {
+      var b = e.target.closest('[data-sf]'), M = S.stkM; if (!b || !M) return;
+      M.from = b.getAttribute('data-sf'); if (M.kind === 'ספירה') { var c = stkmCur(); M.q = c ? c.q : 0; }
+      stkmDraw();
+    };
+    $('stkmTo').onclick = function (e) { var b = e.target.closest('[data-sto]'); if (!b || !S.stkM) return; S.stkM.to = b.getAttribute('data-sto'); stkmDraw(); };
+    $('stkmQty').onclick = function (e) {
+      var M = S.stkM; if (!M) return;
+      var d = e.target.getAttribute('data-d');
+      if (d) return stkmSetQ(M.q + Number(d) * stkStep(M.u));
+      if (e.target.tagName === 'B') {
+        var v = prompt((M.kind === 'ספירה' ? 'כמה יש בפועל – ' : 'כמה – ') + M.n + (M.u ? ' (' + M.u + ')' : ''), M.q ? qtxt(M.q) : ''); if (v == null) return;
+        v = v.trim() === '' ? 0 : Number(v.replace(',', '.'));
+        if (isNaN(v) || v < 0 || v > 99999) return toast('כמות לא תקינה', true);
+        stkmSetQ(v);
+      }
+    };
+    $('stkmSave').onclick = stkmSave;
+    $('stkmLog').onclick = function () { if (S.stkM) stkLogOpen(S.stkM.n); };
+    $('stkmEdit').onclick = function () { if (S.stkM && stkMan()) stkiOpen(S.stkM.n); };
+    // add / change an item
+    $('stkiBack').onclick = function () {
+      if (S.stkI && stkiSig() !== S.stkI.start && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
+      $('stkItem').classList.add('hidden'); S.stkI = null;
+    };
+    $('stkiName').oninput = function () { if (S.stkI) $('stkiSave').disabled = !!S.stkiBusy || stkiSig() === S.stkI.start; };
+    $('stkiUnit').onclick = function (e) {
+      var b = e.target.closest('[data-un]'), I = S.stkI; if (!b || !I) return;
+      var u = b.getAttribute('data-un');
+      if (!u) { u = prompt('איזו יחידה? (למשל: שקית, תבנית, צנצנת)', ''); if (u == null) return; u = u.trim().slice(0, 15); if (!u) return; }
+      I.unit = u; stkiDraw();
+    };
+    $('stkiStores').onclick = function (e) {
+      var line = e.target.closest('[data-ks]'), I = S.stkI; if (!line || !I) return;
+      var s = line.getAttribute('data-ks'), d = e.target.getAttribute('data-d');
+      if (d && I.keep[s] !== undefined) { I.keep[s] = Math.max(0, Math.round((I.keep[s] + Number(d) * stkStep(I.unit)) * 100) / 100); return stkiDraw(); }
+      if (e.target.tagName === 'B' && I.keep[s] !== undefined) {
+        var v = prompt('מינימום ' + stkIn(s) + (I.unit ? ' (' + I.unit + ')' : '') + ' – 0 = בלי', I.keep[s] ? qtxt(I.keep[s]) : ''); if (v == null) return;
+        v = v.trim() === '' ? 0 : Number(v.replace(',', '.'));
+        if (isNaN(v) || v < 0 || v > 99999) return toast('מספר לא תקין', true);
+        I.keep[s] = Math.round(v * 100) / 100; return stkiDraw();
+      }
+      if (e.target.closest('.qty')) return;
+      if (I.keep[s] === undefined) { I.keep[s] = 0; return stkiDraw(); }
+      var r = I.was ? stkRow(s, I.was) : null;
+      if (r && r.q !== 0) return toast(stkIn(s) + ' יש עוד ' + qtxt(r.q) + stkU(r.u) + ' – להוציא או להעביר קודם', true);
+      delete I.keep[s]; stkiDraw();
+    };
+    $('stkiSave').onclick = stkiSave;
+    // storages
+    $('stksBack').onclick = function () { $('stkStores').classList.add('hidden'); };
+    $('stksList').onclick = function (e) {
+      var c = e.target.closest('[data-sv]'); if (!c) return;
+      var s = c.getAttribute('data-sv');
+      if (e.target.closest('[data-sdel]')) { if (confirm('למחוק את המחסן „' + s + '”?')) stksSave({ was: s, remove: true }, s + ': נמחק'); return; }
+      var v = prompt('שם חדש ל„' + s + '”', s); if (v == null) return;
+      v = v.trim().replace(/\s+/g, ' '); if (!v || v === s) return;
+      stksSave({ was: s, name: v }, 'השם עודכן ✔');
+    };
+    $('stksAdd').onclick = function () {
+      var v = prompt('שם המחסן החדש', ''); if (v == null) return;
+      v = v.trim().replace(/\s+/g, ' '); if (!v) return;
+      stksSave({ name: v }, v + ': נוסף ✔');
+    };
+    // who took what
+    $('stklBack').onclick = function () { $('stkLog').classList.add('hidden'); S.stkL = null; };
+    $('stklQ').oninput = function () {
+      var v = this.value; clearTimeout(stkBind.t);
+      stkBind.t = setTimeout(function () { if (S.stkL && S.stkL.q !== v.trim()) { S.stkL.q = v.trim(); stkLogLoad(); } }, 400);
+    };
+    $('stklList').onclick = function (e) {
+      var l = e.target.closest('[data-ln]'); if (!l || !S.stkL) return;
+      var n = l.getAttribute('data-ln'); if (S.stkL.q === n) return;
+      S.stkL.q = n; $('stklQ').value = n; stkLogLoad(); $('stkLog').scrollTop = 0;
+    };
+  }
+
+  mod({
+    name: 'stock',
+    icons: { stock: 'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10' },
+    tile: function () {
+      if (!stkSee()) return null;
+      if ((!S.stk || Date.now() - (S.stkAt || 0) > 120000) && !S.stkBusy) stkLoad();   // the count of what is missing, fresh every 2 minutes
+      return { v: 'viewStock', i: 'stock', t: 'מלאי', s: stkSub() };
+    },
+    views: ['viewStock'],
+    render: function () {
+      if (!S.stk) { $('stkChips').innerHTML = ''; $('stkList').innerHTML = '<div class="empty">טוען…</div>'; stkLoad(); return; }
+      if (Date.now() - (S.stkAt || 0) > 20000 && !S.stkBusy) stkLoad();   // someone else may have moved something
+      stkDraw();
+    },
+    bind: stkBind,
+    sheets: [['stkMove', 'stkmBack'], ['stkItem', 'stkiBack'], ['stkStores', 'stksBack'], ['stkLog', 'stklBack']],
+    dirty: function () { return stkmDirty() || (!!S.stkI && stkiSig() !== S.stkI.start); },
+    reset: function () { S.stk = null; S.stkAt = 0; S.stkBusy = null; S.stkM = null; S.stkI = null; S.stkL = null; S.stkStore = ''; S.stkQ = ''; S.stkKind = ''; if ($('stkQ')) $('stkQ').value = ''; }
+  });
   // ===== MODULES END =====
 
   // ---------- 27.12 returns (השמדות) ----------
