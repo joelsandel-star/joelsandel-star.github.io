@@ -1563,10 +1563,14 @@ window.KARVE_APP = true;
   function keepData(d) { if (APP) { try { store('karve_d', JSON.stringify(d)); } catch (e) { store('karve_d', null); } } }
   function keptData() { if (!APP) return null; try { var d = JSON.parse(load('karve_d') || 'null'); return d && d.user && d.dishes ? d : null; } catch (e) { return null; } }
 
+  // 27.12: an answer that comes back after the worker logged out (S.gen moved on) is dropped quietly – it must not
+  // fill the next worker's screen with the last one's data, and a SESSION answer must not log the next one out
+  function stale() { var e = new Error(''); e.stale = true; return e; }
   function call(fn) {
-    var args = Array.prototype.slice.call(arguments, 1);
+    var args = Array.prototype.slice.call(arguments, 1), g = S.gen || 0;
     return new Promise(function (res, rej) {
-      google.script.run.withSuccessHandler(res).withFailureHandler(function (e) {
+      google.script.run.withSuccessHandler(function (r) { if ((S.gen || 0) !== g) return rej(stale()); res(r); }).withFailureHandler(function (e) {
+        if ((S.gen || 0) !== g) return rej(stale());
         var msg = (e && e.message) || String(e);
         if (msg.indexOf('SESSION') >= 0) { toast('פג תוקף – הקלידו קוד שוב', true); logout(true); }
         rej(new Error(msg));
@@ -1574,6 +1578,7 @@ window.KARVE_APP = true;
     });
   }
   function toast(msg, bad) {
+    if (!msg) return;   // a dropped late answer has no message
     var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : '');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = 'toast hidden'; }, 2600);
   }
@@ -1604,6 +1609,7 @@ window.KARVE_APP = true;
   function logout(silent) {
     if (S.token && !silent) call('logout', S.token).catch(function () {});
     authCache(null); S.alarm = null; S.alarmAt = 0; store('karve_al', null); if ($('homeAlarm')) $('homeAlarm').innerHTML = ''; if ($('alarmSet')) $('alarmSet').innerHTML = '';
+    S.gen = (S.gen || 0) + 1;   // every answer still on its way belongs to the worker who left
     S.token = null; S.user = null; S.data = null; S.view = null; S.pickStation = ''; S.edit = null; S.print = null; S.catOpen = ''; store('karve_t', null); store('karve_d', null);
     $('app').classList.add('hidden'); $('card').classList.add('hidden'); $('login').classList.remove('hidden');
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
@@ -2547,7 +2553,8 @@ window.KARVE_APP = true;
       '<div class="side"><span class="pill ost s' + i + '">' + esc(o.status) + '</span>' + (o.done && o.status !== 'חדשה' ? '<small class="muted">' + esc(o.done) + '</small>' : '') + '</div></div>';
   }
   function replaceOrder(n) {
-    var L = S.orders || (S.orders = []);
+    if (!S.orders) return;   // no list loaded yet: it comes whole when the orders page opens (never a list of one)
+    var L = S.orders;
     for (var i = 0; i < L.length; i++) if (L[i].no === n.no) { L[i] = n; return; }
     L.unshift(n);
   }
@@ -2988,7 +2995,7 @@ window.KARVE_APP = true;
   }
   function tabTitle(t) { var m = /^(\d\d\.\d\d)\s+(.+)$/.exec(t.tab || ''); return m ? 'יום ' + m[2] + ' ' + m[1] : (t.tab || ''); }
   function loadFactory() {
-    var seq = S.fSeq = (S.fSeq || 0) + 1;
+    var seq = S.fSeq = (S.fSeq || 0) + 1;   // an answer after a logout is dropped by call() itself
     return call('getFactoryTabs', S.token).then(function (r) {
       if (seq !== S.fSeq) return;
       S.fTabs = r;
@@ -3484,6 +3491,8 @@ window.KARVE_APP = true;
 
   function openRing(key) {   // a tap on the ring's notification: straight to what it is about
     if (!key) return;
+    if ((S.view === 'viewReturns' && rDirty() || modDirty()) && !confirm('יש שינויים שלא נשמרו. לעבור בלי לשמור?')) return;
+    MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { if ($(x[0]) && !$(x[0]).classList.contains('hidden')) $(x[0]).classList.add('hidden'); }); });
     if (key.indexOf('ret_') === 0) { if (can('השמדות')) { S.rKey = key.slice(4); show('viewReturns'); } return; }
     if (factKeys().indexOf(key) >= 0) { S.fKey = key; show('viewFactory'); }
   }
@@ -3803,7 +3812,11 @@ window.KARVE_APP = true;
         var el = e.target, k = el.getAttribute('data-k'), E = S.mEd; if (!k || !E || (el.type !== 'date' && el.tagName !== 'SELECT')) return;
         E.v[k] = el.value; if (k === 'date' || k === 'method') mForm(); else mLive();
       };
-      $('meRec').onclick = function (e) { var b = e.target.closest('[data-mgo]'); if (b) { S.mEd = null; mOpen(b.getAttribute('data-mgo')); } };
+      $('meRec').onclick = function (e) {
+        var b = e.target.closest('[data-mgo]'); if (!b) return;
+        if (mChanged().length && !confirm('יש שינויים שלא נשמרו. לפתוח את האצווה הקיימת בלי לשמור?')) return;
+        S.mEd = null; mOpen(b.getAttribute('data-mgo'));
+      };
       $('meBody').onclick = function (e) {
         var E = S.mEd; if (!E) return;
         var b = e.target.closest('button'); if (!b) return;
@@ -3925,7 +3938,9 @@ window.KARVE_APP = true;
       $('phQ').oninput = function () { S.phQ = this.value; phDraw(); };
       $('phList').onclick = function (e) {
         var b = e.target.closest('[data-to]'), line = e.target.closest('[data-pc]');
-        if (b && line && !b.disabled) phSet(line.getAttribute('data-pc'), b.getAttribute('data-to'));
+        // the row leaves the list at once and the next one slides under the finger: a second tap within 0.5 s is ignored
+        if (Date.now() - (S.phTap || 0) < 500) return;
+        if (b && line && !b.disabled) { S.phTap = Date.now(); phSet(line.getAttribute('data-pc'), b.getAttribute('data-to')); }
       };
       $('phShare').onclick = phShare;
     },
@@ -4160,8 +4175,9 @@ window.KARVE_APP = true;
   }
   function qOnStep(e) {
     var box = e.target.closest('.qty'); if (!box) return;
-    var key = box.getAttribute('data-k'), b = e.target.closest('button');
-    if (b) return qStep(key, Number(b.getAttribute('data-d')));
+    var key = box.getAttribute('data-k'), b = e.target.closest('button'), inBasket = !!e.target.closest('#qeBasket');
+    if (inBasket && Date.now() - (S.qRm || 0) < 500) return;   // a row just left the basket: the next one slid under the finger
+    if (b) { qStep(key, Number(b.getAttribute('data-d'))); if (inBasket && !(qQty(key) > 0)) S.qRm = Date.now(); return; }
     if (e.target.tagName === 'B') {   // tap the number to type it
       var v = prompt('כמות', qtxt(qQty(key)));
       if (v == null) return;
@@ -4190,13 +4206,17 @@ window.KARVE_APP = true;
     if (D.disp && !(D.people > 0)) { toast('כמה סועדים? חד פעמי מחושב לפי סועדים', true); return Promise.reject(new Error('stop')); }
     var isNew = !D.no;
     qBusy(true); if (!quiet) $('qeSave').textContent = 'שומר…';
-    return call('saveQuote', S.token, qOut()).then(function (Q) {
+    var snap = JSON.stringify(qOut());   // what is sent – anything typed while it saves stays as typed, and still counts as not saved
+    return call('saveQuote', S.token, JSON.parse(snap)).then(function (Q) {
       qPut(Q);
       if (S.qd === D) {
+        var moved = JSON.stringify(qOut()) !== snap;
         D.no = Q.no; D.status = Q.status; D.order = Q.order || 0;
-        D.items = Q.items.map(function (x) { return { id: x.id, code: x.code, qty: x.qty, he: x.he, size: x.size, price: x.price }; });
-        D.dispPrice = Q.disp && Q.disp.on ? Q.disp.price : '';
-        D.orig = JSON.stringify(qOut());
+        if (!moved) {
+          D.items = Q.items.map(function (x) { return { id: x.id, code: x.code, qty: x.qty, he: x.he, size: x.size, price: x.price }; });
+          D.dispPrice = Q.disp && Q.disp.on ? Q.disp.price : '';
+          D.orig = JSON.stringify(qOut());
+        } else D.orig = '';   // changed during the save: back / home will ask, 'שמירה' saves the rest
         qDrawHead(); qDrawBasket(); qDrawEdit();
       }
       if (!quiet) toast(isNew ? 'הצעה ' + Q.no + ' נשמרה ✓' : 'נשמר ✓');
@@ -4226,9 +4246,15 @@ window.KARVE_APP = true;
       S.qd = null; $('quoteEdit').classList.add('hidden');
       if (S.orders) replaceOrder(r.order);
       S.ordersKind = null;
-      S.oCur = r.order; drawOrder(); $('orderView').classList.remove('hidden'); $('orderView').scrollTop = 0;
-      toast('הזמנה ' + r.order.no + ' נפתחה ✓');
       if (S.view === 'viewQuote') qDrawList();
+      // the quote sheet's step in the phone's history is taken off first (a moment later); only then the order opens,
+      // so back closes the order and then the list – it never leaves the app
+      var opened = false, openIt = function () {
+        if (opened) return; opened = true; window.removeEventListener('popstate', later);
+        S.oCur = r.order; drawOrder(); $('orderView').classList.remove('hidden'); $('orderView').scrollTop = 0;
+        toast('הזמנה ' + r.order.no + ' נפתחה ✓');
+      }, later = function () { setTimeout(openIt, 0); };
+      window.addEventListener('popstate', later); setTimeout(openIt, 700);
     }).catch(function (e) { toast(e.message, true); }).then(function () { S.qoBusy = false; });
   }
 
@@ -4581,20 +4607,26 @@ window.KARVE_APP = true;
   function shDraw() { if (!S.sh) return; shHead(); shChips(); shList(); shBar(); }
   function shEl(k) { var a = $('shList').querySelectorAll('[data-sk]'); for (var i = 0; i < a.length; i++) if (a[i].getAttribute('data-sk') === k) return a[i]; return null; }
   function shSetQ(x, v) {
+    if (S.shBusy) return toast('שומר… רגע');   // a tap during the save would be wiped by its answer
     S.shCh[x.k] = Math.max(0, Math.min(9999, Math.round(v)));
     var el = shEl(x.k);
     if (el) el.outerHTML = shLine(x); else shList();   // one line, not the whole list (the page stays where it is)
     shChips(); shBar();
   }
-  function shDone(r, msg) { shSet(r); S.shCh = {}; shDraw(); toast(msg); }
+  function shDone(r, msg, sent) {   // only what was sent (and not changed since) leaves the 'not saved' list
+    shSet(r);
+    if (sent) Object.keys(sent).forEach(function (k) { if (S.shCh[k] === sent[k]) delete S.shCh[k]; }); else S.shCh = {};
+    shDraw(); toast(msg);
+  }
   function shSave() {
     if (S.shBusy || !S.sh) return;
     var keys = Object.keys(S.shCh); if (!keys.length) return;
     var part = !!S.shPart;
     if (!part && !confirm('נספרו ' + keys.length + ' מוצרים. כל מוצר שלא נספר יירשם 0 במדף.\n\nלשמור?')) return;
     S.shBusy = true; $('shSave').disabled = true;
+    var sent = {}; keys.forEach(function (k) { sent[k] = S.shCh[k]; });
     call('saveShelf', S.token, part ? 'part' : 'full', keys.map(function (k) { return { k: k, q: S.shCh[k] }; })).then(function (r) {
-      shDone(r, r.draft && !r.noCol ? 'נשמר ✔ נכנס להזמנה של ' + dayShort(r.tabIso) : 'נשמר בלשונית מלאי ✔');
+      shDone(r, r.draft && !r.noCol ? 'נשמר ✔ נכנס להזמנה של ' + dayShort(r.tabIso) : 'נשמר בלשונית מלאי ✔', sent);
     }).catch(function (e) { toast(e.message, true); }).then(function () { S.shBusy = false; $('shSave').disabled = false; });
   }
   function shSync() {
@@ -4883,15 +4915,17 @@ window.KARVE_APP = true;
   }
   function stkLoad() {
     if (S.stkBusy) return S.stkBusy;
-    var tok = S.token;
-    S.stkBusy = call('getStock', tok).then(function (r) {
-      if (S.token !== tok) return;   // logged out meanwhile
-      S.stk = r; S.stkAt = Date.now(); S.stkBusy = null;
+    var seq = S.stkSeq = (S.stkSeq || 0) + 1;   // a save that came back meanwhile bumps it: its numbers are newer
+    S.stkBusy = call('getStock', S.token).then(function (r) {
+      S.stkBusy = null;
+      if (seq !== S.stkSeq) return;
+      S.stk = r; S.stkAt = Date.now();
       if (S.view === 'viewStock') stkDraw();
       var t = document.querySelector('#homeGrid [data-go="viewStock"] small'); if (t) t.innerHTML = stkSub();
     }, function (e) {
-      if (S.token !== tok) return;
-      S.stkAt = Date.now(); S.stkBusy = null;
+      S.stkBusy = null;
+      if (e.stale || seq !== S.stkSeq) return;   // after a logout (call() drops it) or overtaken by a save
+      S.stkAt = Date.now();
       if (S.view === 'viewStock' && !S.stk) $('stkList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
     });
     return S.stkBusy;
@@ -5017,7 +5051,7 @@ window.KARVE_APP = true;
     if (!M.op || M.sig !== sig) { M.op = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); M.sig = sig; }   // the same save sent again = written once
     S.stkmBusy = true; $('stkmSave').disabled = true; $('stkmSave').textContent = 'שומר…';
     call('moveStock', S.token, { op: M.op, item: M.n, kind: M.kind, from: M.from, to: M.kind === 'העברה' ? M.to : '', q: M.q, note: note }).then(function (r) {
-      S.stk = r; S.stkAt = Date.now(); S.stkM = null; $('stkMove').classList.add('hidden'); stkDraw();
+      S.stkSeq = (S.stkSeq || 0) + 1; S.stk = r; S.stkAt = Date.now(); S.stkM = null; $('stkMove').classList.add('hidden'); stkDraw();
       var x = r.done || {}, u = stkU(x.unit);
       toast(x.again ? 'כבר נשמר ✔' : 'נשמר ✔ · ' + stkIn(x.from) + ' ' + qtxt(x.after) + u + (x.to ? ' · ' + stkIn(x.to) + ' ' + qtxt(x.toAfter) + u : '') + (x.low ? ' · ⚠ מתחת למינימום' : ''));
     }).catch(function (e) { toast(e.message, true); })
@@ -5091,7 +5125,7 @@ window.KARVE_APP = true;
     if (!keep.length) return toast('לבחור לפחות מחסן אחד', true);
     S.stkiBusy = true; $('stkiSave').disabled = true;
     call('saveStockItem', S.token, { was: I.was, name: name, unit: I.unit, keep: keep }).then(function (r) {
-      S.stk = r; S.stkAt = Date.now(); S.stkI = null; $('stkItem').classList.add('hidden');
+      S.stkSeq = (S.stkSeq || 0) + 1; S.stk = r; S.stkAt = Date.now(); S.stkI = null; $('stkItem').classList.add('hidden');
       if (S.stkM) { if (S.stkM.n === I.was) S.stkM.n = r.item; stkmDraw(); }
       stkDraw(); toast(r.item + ': נשמר ✔');
     }).catch(function (e) { toast(e.message, true); })
@@ -5112,7 +5146,7 @@ window.KARVE_APP = true;
     if (S.stksBusy) return;
     S.stksBusy = true;
     call('saveStockStore', S.token, st).then(function (r) {
-      S.stk = r; S.stkAt = Date.now(); stksDraw(); stkDraw(); toast(ok);
+      S.stkSeq = (S.stkSeq || 0) + 1; S.stk = r; S.stkAt = Date.now(); stksDraw(); stkDraw(); toast(ok);
     }).catch(function (e) { toast(e.message, true); }).then(function () { S.stksBusy = false; });
   }
 
@@ -5239,7 +5273,19 @@ window.KARVE_APP = true;
   // Yoel: returns in the app. The worker counts what came back, + / – in the product's own unit, and saves. It goes into
   // the same 'השמדות' tabs as today (ready food → the daily sheet, salads → the salads sheet), under today's date.
   function rq(x) { var c = S.rCh[x.sku]; return c !== undefined ? c : x.q; }
-  function rStep(u) { return !u || /יח|מנה/.test(u) ? 1 : 0.5; }
+  // Yoel 27.12: a gastro can come back as a quarter (¼ ½ ¾); kg / liter in halves; units whole. Tapping the number = type any amount.
+  function rStep(u) { return /גסטר/.test(u || '') ? 0.25 : !u || /יח|מנה/.test(u) ? 1 : 0.5; }
+  function rParse(v) {   // '0.25' · '0,25' · '¼' · '1¾' · '1/4' · '1 1/2' → a number
+    var t = String(v || '').trim().replace(',', '.'), F = { '¼': 0.25, '½': 0.5, '¾': 0.75 }, m;
+    if (t === '') return 0;
+    if ((m = /^(\d*)\s*([¼½¾])$/.exec(t))) return (m[1] ? Number(m[1]) : 0) + F[m[2]];
+    if ((m = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(t))) return Number(m[3]) ? (m[1] ? Number(m[1]) : 0) + Number(m[2]) / Number(m[3]) : NaN;
+    return Number(t);
+  }
+  function rQtxt(q) {
+    var w = Math.floor(q + 1e-9), f = Math.round((q - w) * 100), F = { 25: '¼', 50: '½', 75: '¾' };
+    return F[f] ? (w ? w : '') + F[f] : qtxt(q);
+  }
   function rDirty() { return !!S.ret && Object.keys(S.rCh || {}).some(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }); }
   function rItem(sku) { return S.ret ? S.ret.items.filter(function (x) { return x.sku === sku; })[0] : null; }
   function loadRet() {
@@ -5263,7 +5309,7 @@ window.KARVE_APP = true;
     if (x.shelf) bits.push('<span>במדף <span class="num">' + esc(x.shelf) + '</span></span>');
     return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-rs="' + esc(x.sku) + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + '</div>' +
       '<div class="sub">' + bits.join('') + '</div></div>' +
-      '<span class="qty' + (q ? ' has' : '') + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + qtxt(q) + '</b><button data-d="1" aria-label="עוד">+</button></span></div>';
+      '<span class="qty' + (q ? ' has' : '') + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + rQtxt(q) + '</b><button data-d="1" aria-label="עוד">+</button></span></div>';
   }
   function drawRet() {
     var r = S.ret; if (!r) return;
@@ -5317,8 +5363,8 @@ window.KARVE_APP = true;
       var cur = rItem(sku) ? rq(rItem(sku)) : 0, d = e.target.getAttribute('data-d');
       if (d) return setRQ(sku, cur + Number(d) * rStep(x.unit));
       if (e.target.tagName === 'B') {
-        var v = prompt('כמה חזר – ' + (x.name || sku) + (x.unit ? ' (' + x.unit + ')' : ''), String(cur || '')); if (v == null) return;
-        v = v.trim() === '' ? 0 : Number(v.replace(',', '.'));
+        var v = prompt('כמה חזר – ' + (x.name || sku) + (x.unit ? ' (' + x.unit + ')' : '') + (rStep(x.unit) < 1 ? ' – אפשר ¼ ½ ¾' : ''), String(cur || '')); if (v == null) return;
+        v = rParse(v);
         if (isNaN(v) || v < 0 || v > 9999) return toast('כמות לא תקינה', true);
         setRQ(sku, v);
       }
@@ -5373,7 +5419,7 @@ window.KARVE_APP = true;
     $('homeBtn').onclick = function () { if (S.view === 'viewReturns' && rDirty() && !confirm('יש השמדות שלא נשמרו. לצאת בלי לשמור?')) return; if (modDirty() && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return; show('viewHome'); };
     Array.prototype.forEach.call(document.querySelectorAll('.dmode'), function (x) { x.onclick = function (e) { var b = e.target.closest('[data-dv]'); if (b && S.view !== b.getAttribute('data-dv')) show(b.getAttribute('data-dv')); }; });
     $('homeGrid').onclick = function (e) { var b = e.target.closest('[data-go]'); if (!b) return; if (b.getAttribute('data-fk')) S.fKey = b.getAttribute('data-fk'); show(b.getAttribute('data-go')); };
-    Array.prototype.forEach.call(document.querySelectorAll('#app .brand-mini'), function (x) { x.onclick = function () { show('viewHome'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('#app .brand-mini'), function (x) { x.onclick = function () { $('homeBtn').click(); }; });   // the same 'not saved?' question as → בית
     $('q').oninput = function () { S.q = this.value; renderSearch(); };
     $('fCat').onchange = function () { S.cat = this.value; renderSearch(); };
     $('fStation').onchange = function () { S.station = this.value; renderSearch(); };
