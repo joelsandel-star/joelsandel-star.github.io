@@ -3151,13 +3151,30 @@ window.KARVE_APP = true;
       '<span class="pill ' + st[0] + '">' + esc(st[1]) + '</span></div>' +
       (fWaiting(o) || fOk(o) ? '<div class="review">' + esc((fOk(o) ? 'אישר: ' : 'נשלחה לאישור · ') + fWho(o)) + (fOk(o) ? '<br>השליחה למפעל: הכפתור הירוק בגיליון, או לכתוב לי „שלח הזמנה”' : '') + '</div>' : '') +
       (fin ? '<div class="review">ההזמנה סופית – אפשר רק לראות</div>' : !o.canEdit ? '<div class="review">אפשר לראות ולאשר – למלא כמויות צריך את הכפתור „' + esc(FTILE[F.key][0]) + '”</div>' : '') + '</div>';
-    F.secs = []; F.hl = o.hist.map(histLabel);
+    F.secs = []; F.hl = o.hist.map(histLabel); F.md = o.hist.map(fHistDay);
     o.rows.forEach(function (x) { if (x.sec && F.secs.indexOf(x.sec) < 0) F.secs.push(x.sec); });
     drawFactSecs(); drawFactList(); drawFactBar();
   }
+  // 27.12 Yoel (salads): "a button – only what's ordered in the last month, so I have a shorter list". The weekly sheets
+  // (salads, Karve) show their last 4 orders = about a month; a line counts if one of them in the last 31 days had an
+  // amount, or it is already in this order. The choice is kept per sheet on this phone.
+  function fHistDay(label) {   // 'יום רביעי 23/12' or 'הוזמן 23.12 · …' → that day (ms), or null
+    var all = String(label || '').match(/(\d{1,2})[\/.](\d{1,2})/g); if (!all) return null;
+    var m = /(\d{1,2})[\/.](\d{1,2})/.exec(all[all.length - 1]), now = new Date(), d = new Date(now.getFullYear(), +m[2] - 1, +m[1], 12);
+    if (d - now > 60 * 864e5) d.setFullYear(d.getFullYear() - 1);
+    return d.getTime();
+  }
+  function fMonthOk() { var F = S.fact; return (F.key === 'salads' || F.key === 'karve') && (F.md || []).some(function (t) { return t; }); }
+  function fInMonth(x) {
+    var F = S.fact, from = Date.now() - 31 * 864e5;
+    return fq(x) > 0 || x.hist.some(function (v, i) { return v !== '' && v !== '0' && F.md[i] && F.md[i] >= from; });
+  }
+  function fMonthGet() { if (!S.fMonth) { try { S.fMonth = JSON.parse(localStorage.getItem('karve_fMonth') || '{}') || {}; } catch (e) { S.fMonth = {}; } } return S.fMonth; }
+  function fMonthSet(key, on) { fMonthGet()[key] = !!on; try { localStorage.setItem('karve_fMonth', JSON.stringify(S.fMonth)); } catch (e) {} }   // kept on this phone
+  function fMonthOn() { var F = S.fact; return fMonthOk() && !!fMonthGet()[F.key]; }
   function drawFactSecs() {
-    var F = S.fact;
-    $('feSecs').innerHTML = '<button class="chip' + (F.only ? ' on' : '') + '" data-fo="1">רק מה שבהזמנה <span class="num">' + fCount() + '</span></button>' +
+    var F = S.fact, mon = fMonthOk() ? '<button class="chip' + (fMonthOn() && !F.only ? ' on' : '') + '" data-fm="1">הוזמן בחודש האחרון <span class="num">' + F.o.rows.filter(fInMonth).length + '</span></button>' : '';
+    $('feSecs').innerHTML = '<button class="chip' + (F.only ? ' on' : '') + '" data-fo="1">רק מה שבהזמנה <span class="num">' + fCount() + '</span></button>' + mon +
       F.secs.map(function (c, i) { return '<button class="chip" data-fs="' + i + '">' + esc(c) + '</button>'; }).join('');
   }
   function flineHtml(x) {
@@ -3192,11 +3209,13 @@ window.KARVE_APP = true;
     var F = S.fact, q = nrm(F.q), words = q ? q.split(' ') : [], last = null, h = '';
     F.o.rows.forEach(function (x) {
       if (F.only && !(fq(x) > 0)) return;
+      if (!F.only && !words.length && fMonthOn() && !fInMonth(x)) return;   // a search still finds everything
       if (words.length) { var hay = nrm(x.name + ' ' + x.sku + ' ' + x.brand); if (!words.every(function (w) { return hay.indexOf(w) >= 0; })) return; }
       if (x.sec !== last) { last = x.sec; h += '<div class="sec-title" id="fsec' + F.secs.indexOf(x.sec) + '">' + esc(x.sec || '') + '</div>'; }
       h += flineHtml(x);
     });
-    $('feList').innerHTML = h || '<div class="empty">' + (F.only ? 'עוד אין שורות בהזמנה' : 'לא נמצא') + '</div>';
+    $('feList').innerHTML = (h || '<div class="empty">' + (F.only ? 'עוד אין שורות בהזמנה' : 'לא נמצא') + '</div>') +
+      (!F.only && !words.length && fMonthOn() ? '<button class="rfree" data-fmall="1">להציג את כל המוצרים (' + F.o.rows.length + ')</button>' : '');
   }
   function drawFactBar() {
     var o = S.fact.o, n = fChanges().length, b = '';
@@ -3277,12 +3296,19 @@ window.KARVE_APP = true;
     $('feSecs').onclick = function (e) {
       var F = S.fact; if (!F || !F.o) return;
       if (e.target.closest('[data-fo]')) { F.only = !F.only; drawFactSecs(); drawFactList(); return; }
+      if (e.target.closest('[data-fm]')) {
+        if (F.only) { F.only = false; fMonthSet(F.key, true); } else fMonthSet(F.key, !fMonthOn());
+        drawFactSecs(); drawFactList(); $('factEdit').scrollTop = 0; return;
+      }
       var b = e.target.closest('[data-fs]'); if (!b) return;
       if (F.only || F.q) { F.only = false; F.q = ''; $('feQ').value = ''; drawFactSecs(); drawFactList(); }
-      var t = $('fsec' + b.getAttribute('data-fs')); if (t) $('factEdit').scrollTop += t.getBoundingClientRect().top - 8;
+      var t = $('fsec' + b.getAttribute('data-fs'));
+      if (!t && fMonthOn()) { fMonthSet(F.key, false); drawFactSecs(); drawFactList(); t = $('fsec' + b.getAttribute('data-fs')); }   // that section has nothing from the last month
+      if (t) $('factEdit').scrollTop += t.getBoundingClientRect().top - 8;
     };
     $('feList').onclick = function (e) {
       var F = S.fact; if (!F || !F.o) return;
+      if (e.target.closest('[data-fmall]')) { fMonthSet(F.key, false); drawFactSecs(); drawFactList(); return; }
       // tap the product (its name or the past-order boxes): all its history
       var ln = e.target.closest('.fline');
       if (ln && !e.target.closest('button') && (e.target.closest('.main') || e.target.closest('.fhist'))) return openHist(fRow(Number(ln.getAttribute('data-r'))));
