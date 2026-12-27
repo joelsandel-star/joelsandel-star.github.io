@@ -971,6 +971,13 @@ nav.bottom{display:none}
 /* ===== MODULES END ===== */
 </style>
 
+/* 27.12 previous order days */
+.panav{display:flex;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.paweek{margin:14px 2px 6px;font-weight:800;color:var(--muted);font-size:14px}
+.paday{cursor:pointer}
+.paday .qn{font-weight:800}
+#fPast{margin:14px auto 0;display:block}
+
 </head>
 <body>
   <!-- login -->
@@ -1281,6 +1288,18 @@ nav.bottom{display:none}
   </section>
 
   <!-- one factory order tab (26.12) -->
+  <!-- 27.12 Yoel: previous order days (read only) -->
+  <section id="pastSheet" class="sheet hidden" aria-modal="true">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button class="ghost back" id="paBack">→ חזרה</button>
+        <span class="muted" id="paSub"></span>
+      </div>
+      <h2 id="paHead">הזמנות קודמות</h2>
+      <div id="paNav" class="panav hidden"><button class="chip" id="paPrev">→ יום קודם</button><button class="chip" id="paNext">יום הבא ←</button></div>
+      <div id="paList" class="list flist"></div>
+    </div>
+  </section>
   <section id="factEdit" class="sheet hidden" aria-modal="true">
     <div class="sheet-inner">
       <div class="sheet-top">
@@ -1617,7 +1636,7 @@ window.KARVE_APP = true;
     S.token = null; S.user = null; S.data = null; S.view = null; S.pickStation = ''; S.edit = null; S.print = null; S.catOpen = ''; store('karve_t', null); store('karve_d', null);
     $('app').classList.add('hidden'); $('card').classList.add('hidden'); $('login').classList.remove('hidden');
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
-    ['orderView', 'orderEdit', 'factEdit', 'staffEdit', 'histSheet'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip();
+    ['orderView', 'orderEdit', 'factEdit', 'staffEdit', 'histSheet', 'pastSheet'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip(); S.pa = null;
     S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null; S.aBoot = 0;
     MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { if ($(x[0])) $(x[0]).classList.add('hidden'); }); if (m.reset) try { m.reset(); } catch (e) {} });
   }
@@ -3026,7 +3045,73 @@ window.KARVE_APP = true;
       var open = mine.some(function (t) { return !fFinal(t); });
       return mine.map(fcardHtml).join('') +
         (open ? '' : '<div class="fnone">אין עדיין לשונית פתוחה להזמנה הבאה – היא נפתחת בגיליון</div>');
-    }).join('');
+    }).join('') + '<button class="chip" id="fPast">📅 הזמנות קודמות – לפי שבוע ויום</button>';
+  }
+  // ---------- 27.12 Yoel: open a previous week or day (read only) ----------
+  function weekOf(iso) { var d = dayOf(iso); d.setDate(d.getDate() - d.getDay()); return isoDay(d); }
+  function openPast(key) {
+    S.pa = { key: key, list: null, day: null, seq: (S.pa && S.pa.seq || 0) + 1 };
+    $('paHead').textContent = 'הזמנות קודמות'; $('paSub').textContent = FKEYS[key] || ''; $('paNav').classList.add('hidden');
+    $('paList').innerHTML = '<div class="empty">טוען…</div>';
+    $('pastSheet').classList.remove('hidden'); $('pastSheet').scrollTop = 0;
+    var P = S.pa;
+    call('getFactoryPast', S.token, key).then(function (r) { if (S.pa !== P) return; P.list = r.days; drawPast(); })
+      .catch(function (e) { if (S.pa === P) $('paList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function drawPast() {
+    var P = S.pa; if (!P) return;
+    if (P.day) return drawPastDay();
+    $('paHead').textContent = 'הזמנות קודמות'; $('paNav').classList.add('hidden');
+    if (!P.list.length) { $('paList').innerHTML = '<div class="empty">עוד אין הזמנות שנשלחו</div>'; return; }
+    var last = '', h = '';
+    P.list.forEach(function (d) {
+      var w = weekOf(d.iso);
+      if (w !== last) { last = w; h += '<div class="paweek">שבוע ' + esc(w.slice(8, 10) + '.' + w.slice(5, 7)) + '</div>'; }
+      h += '<div class="fline paday" data-pi="' + esc(d.iso) + '"><div class="main"><div class="name">יום ' + esc(d.day) + ' · <span class="num">' + esc(d.dm) + '</span></div>' +
+        '<div class="sub">' + (d.n != null ? '<span><span class="num">' + d.n + '</span> פריטים</span>' : '<span>לשונית בגיליון</span>') + '</div></div><span class="pill">פתיחה ←</span></div>';
+    });
+    $('paList').innerHTML = h;
+  }
+  function openPastDay(iso) {
+    var P = S.pa; if (!P) return;
+    P.day = { iso: iso, o: null };
+    $('paNav').classList.remove('hidden'); $('paList').innerHTML = '<div class="empty">טוען…</div>'; $('pastSheet').scrollTop = 0;
+    drawPastNav();
+    var D = P.day;
+    call('getFactoryPastDay', S.token, P.key, iso).then(function (o) { if (S.pa !== P || P.day !== D) return; D.o = o; drawPastDay(); })
+      .catch(function (e) { if (S.pa === P && P.day === D) $('paList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function pastIdx() { var P = S.pa; for (var i = 0; i < P.list.length; i++) if (P.list[i].iso === P.day.iso) return i; return -1; }
+  function drawPastNav() {
+    var P = S.pa, i = pastIdx(), d = P.list[i];
+    $('paHead').textContent = d ? 'יום ' + d.day + ' · ' + d.dm : 'הזמנה';
+    $('paPrev').disabled = i < 0 || i >= P.list.length - 1;   // the list is newest first
+    $('paNext').disabled = i <= 0;
+  }
+  function drawPastDay() {
+    var P = S.pa, D = P.day; drawPastNav();
+    if (!D.o) return;
+    var o = D.o;
+    $('paSub').textContent = (FKEYS[P.key] || '') + (o.tab ? ' · ' + o.tab : ' · מהיומן') + ' · ' + o.items.length + ' פריטים';
+    $('paList').innerHTML = o.items.length ? o.items.map(function (x) {
+      var bits = [];
+      if (x.sku) bits.push('<span class="num">' + esc(x.sku) + '</span>');
+      if (x.brand) bits.push('<span>' + esc(x.brand) + '</span>');
+      if (x.note) bits.push('<span>' + esc(x.note) + '</span>');
+      return '<div class="fline"><div class="main"><div class="name">' + bidi(x.name || x.sku) + '</div><div class="sub">' + bits.join('') + '</div></div>' +
+        '<span class="qn"><b class="num">' + qtxt(x.qty) + '</b> ' + esc(x.unit || '') + '</span></div>';
+    }).join('') : '<div class="empty">אין פריטים בהזמנה הזו</div>';
+  }
+  function pastBack() {   // the day → the list → closed
+    var P = S.pa;
+    if (P && P.day && P.list) { P.day = null; $('paSub').textContent = FKEYS[P.key] || ''; drawPast(); if (!$('pastSheet').classList.contains('hidden')) return; }
+    $('pastSheet').classList.add('hidden'); S.pa = null;
+  }
+  function bindPast() {
+    $('paBack').onclick = pastBack;
+    $('paList').onclick = function (e) { var d = e.target.closest('[data-pi]'); if (d) openPastDay(d.getAttribute('data-pi')); };
+    $('paPrev').onclick = function () { var P = S.pa, i = pastIdx(); if (P && i >= 0 && i < P.list.length - 1) openPastDay(P.list[i + 1].iso); };
+    $('paNext').onclick = function () { var P = S.pa, i = pastIdx(); if (P && i > 0) openPastDay(P.list[i - 1].iso); };
   }
   function openFact(key, tab) {
     S.fact = { key: key, tab: tab, o: null, ch: {}, q: '', only: false, secs: [] };
@@ -3181,8 +3266,12 @@ window.KARVE_APP = true;
     if (S.view === 'viewHome') renderHome();
   }
   function bindFactory() {
-    $('fList').onclick = function (e) { var c = e.target.closest('.fcard'); if (c) openFact(c.getAttribute('data-fk'), c.getAttribute('data-ft')); };
+    $('fList').onclick = function (e) {
+      if (e.target.closest('#fPast')) return openPast(S.fKey);
+      var c = e.target.closest('.fcard'); if (c) openFact(c.getAttribute('data-fk'), c.getAttribute('data-ft'));
+    };
     $('feBack').onclick = closeFact;
+    bindPast();
     $('feQ').oninput = function () { if (!S.fact || !S.fact.o) return; S.fact.q = this.value; drawFactList(); };
     $('feSecs').onclick = function (e) {
       var F = S.fact; if (!F || !F.o) return;
@@ -5418,7 +5507,7 @@ window.KARVE_APP = true;
   // Yoel: "when I press back it should get me back to the previous page" – a sheet closes, a page goes back home,
   // and only on the home screen does back leave the app. Every page that opens adds one step to the phone's history.
   var NAV = { skip: 0, popClose: {}, popHome: false };
-  var SHEETS = [['staffEdit', 'weBack'], ['histSheet', 'hsBack'], ['factEdit', 'feBack'], ['slipSheet', 'slBack'], ['orderEdit', 'oeBack'], ['orderView', 'ovBack'], ['card', 'cardBack']];
+  var SHEETS = [['staffEdit', 'weBack'], ['histSheet', 'hsBack'], ['pastSheet', 'paBack'], ['factEdit', 'feBack'], ['slipSheet', 'slBack'], ['orderEdit', 'oeBack'], ['orderView', 'ovBack'], ['card', 'cardBack']];
   function navPush(tag) { try { history.pushState({ karve: 1, k: tag }, ''); } catch (e) {} }
   function navDrop() {   // the app closed a page by itself (saved, done): take its step off without moving again
     try { if (history.state && history.state.karve) { NAV.skip++; history.back(); } } catch (e) {}
