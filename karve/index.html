@@ -119,6 +119,12 @@ nav.bottom button.on{color:var(--green);box-shadow:inset 0 3px 0 var(--green)}
 .out-head h2{margin:0;font-size:20px}
 .orow{background:var(--paper);border:1px solid var(--line);border-inline-start:5px solid var(--red);border-radius:12px;padding:10px 12px}
 .orow .muted{font-size:13px}
+.orow .top2{display:flex;align-items:center;gap:10px}
+.orow .name{flex:1;min-width:0}
+.orow .yn button{width:72px;height:44px}
+#stationPick{margin:4px 0 6px}
+.chip.outc{color:var(--red);border-color:#efc9c3}
+.chip.outc.on{background:var(--red);border-color:var(--red);color:#fff}
 .empty{text-align:center;padding:40px 10px;color:var(--muted)}
 
 /* dish card */
@@ -1078,22 +1084,15 @@ nav.bottom{display:none}
     </main>
 
     <!-- station -->
+    <!-- 27.12 – stations and sold out (Wolt) on one page: a tab per station + a 'נגמר' tab -->
     <main id="viewStation" class="view hidden">
+      <div class="chips wrap hidden" id="stationPick"></div>
       <div class="station-head">
         <div class="station-title" id="stationTitle"></div>
-        <select id="stationPick" class="hidden"></select>
+        <button class="primary hidden" id="copyOut">העתקה לוולט</button>
       </div>
       <div class="searchbar"><input id="sq" type="search" placeholder="חיפוש בעמדה" autocomplete="off"></div>
       <div id="stationList" class="list"></div>
-    </main>
-
-    <!-- sold out (Wolt) -->
-    <main id="viewOut" class="view hidden">
-      <div class="out-head">
-        <h2>מה נגמר עכשיו</h2>
-        <button class="primary" id="copyOut">העתקה לוולט</button>
-      </div>
-      <div id="outList" class="list"></div>
     </main>
 
     <!-- orders (23.12 – Yoel: build an order, log it with a number, one sheet for the person who pulls the items) -->
@@ -1660,7 +1659,7 @@ window.KARVE_APP = true;
     $('app').classList.add('hidden'); $('card').classList.add('hidden'); $('login').classList.remove('hidden');
     S.orders = null; S.ordersKind = null; S.oCur = null; S.oDraft = null;
     ['orderView', 'orderEdit', 'factEdit', 'staffEdit', 'histSheet', 'pastSheet'].forEach(function (id) { $(id).classList.add('hidden'); }); closeSlip(); S.pa = null;
-    S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null; S.aBoot = 0; S.fLoading = 0; S.oLoading = 0;   // a load cut by the logout never answers
+    S.fTabs = null; S.fact = null; S.staff = null; S.wEdit = null; S.aBoot = 0; S.fLoading = 0; S.oLoading = 0; S.outRows = null; S.outBusy = false; S.outFail = false;   // a load cut by the logout never answers
     MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { if ($(x[0])) $(x[0]).classList.add('hidden'); }); if (m.reset) try { m.reset(); } catch (e) {} });
   }
 
@@ -1704,7 +1703,7 @@ window.KARVE_APP = true;
     if (was === 'viewHome' && v !== 'viewHome') navPush('view');
     if (was && was !== 'viewHome' && v === 'viewHome') { if (NAV.popHome) NAV.popHome = false; else navDrop(); }
     S.view = v;
-    ['viewHome', 'viewSearch', 'viewCats', 'viewStation', 'viewOut', 'viewPrint', 'viewOrders', 'viewFactory', 'viewStaff', 'viewReturns'].concat(modViews()).forEach(function (id) { var el = $(id); if (el) el.classList.toggle('hidden', id !== v); });
+    ['viewHome', 'viewSearch', 'viewCats', 'viewStation', 'viewPrint', 'viewOrders', 'viewFactory', 'viewStaff', 'viewReturns'].concat(modViews()).forEach(function (id) { var el = $(id); if (el) el.classList.toggle('hidden', id !== v); });
     if (v === 'viewOrders') S.ordersKind = null;   // fetch again: someone else may have changed an order
     if (v === 'viewFactory') S.fTabs = null;       // and the order sheets
     if (v === 'viewReturns' && was !== 'viewReturns') { S.ret = null; S.rCh = {}; S.rQ = ''; if ($('rQ')) $('rQ').value = ''; }
@@ -1719,7 +1718,6 @@ window.KARVE_APP = true;
     if (S.view === 'viewHome') renderHome();
     if (S.view === 'viewSearch') renderSearch();
     if (S.view === 'viewStation') renderStation();
-    if (S.view === 'viewOut') renderOut();
     if (S.view === 'viewCats') renderCats();
     if (S.view === 'viewPrint') renderPrint();
     if (S.view === 'viewOrders') renderOrders();
@@ -1753,13 +1751,14 @@ window.KARVE_APP = true;
       var open = S.orders ? S.orders.filter(function (o) { return OPEN.indexOf(o.status) >= 0; }).length : null;
       T.push({ v: 'viewOrders', i: 'orders', t: 'הזמנות לקוחות', s: (open ? '<span class="num">' + open + '</span> פתוחות' : open === 0 ? 'אין פתוחות' : 'לקחת הזמנה · לעקוב') + ' · דף ליקוט' });
     }
-    if (can('עמדה')) {
-      var sts = myStations();
-      T.push({ v: 'viewStation', i: 'station', t: sts.length > 1 ? 'עמדות' : 'העמדה שלי', s: (sts.length > 1 ? '' : esc('עמדת ' + sts[0]) + ' · ') + 'יש / נגמר וספירה' });
-    }
-    if (can('נגמר')) {
-      var out = d.dishes.filter(function (x) { return x.avail === 'נגמר'; }).length;
-      T.push({ v: 'viewOut', i: 'out', t: 'נגמר', s: out ? '<span class="red">' + out + '</span> מנות נגמרו · לוולט' : 'הכול במלאי' });
+    if (can('עמדה') || can('נגמר')) {   // 27.12 Yoel: "נגמר and the stations are the same idea – combine": one button, one page
+      var sts = can('עמדה') ? myStations() : [], out = outCount(), bits = [];
+      S.outStale = true;   // the 'נגמר' list is fetched again on the next visit
+      if (out === null && !S.outBusy && !S.outFail) loadOut();   // a worker sees only his stations' dishes: the count comes from the list
+      if (out !== null) bits.push(out ? '<span class="red">' + out + '</span> נגמרו' : 'הכול במלאי');
+      if (sts.length) bits.push(sts.length === 1 ? esc('עמדת ' + sts[0]) : sts.length + ' עמדות');
+      if (can('נגמר')) bits.push('לוולט');
+      T.push({ v: 'viewStation', i: 'station', t: 'יש / נגמר', s: bits.join(' · ') });
     }
     if (can('מנות ומחירים')) {
       var miss = d.dishes.filter(function (x) { return missingPrice(x); }).length;
@@ -1968,12 +1967,27 @@ window.KARVE_APP = true;
       .catch(function (e) { toast(e.message, true); updateSave(); });
   }
 
-  // ---------- station ----------
+  // ---------- station + sold out (27.12: one page – a tab per station and a 'נגמר' tab with the list for Wolt) ----------
+  var OUTK = '__out';
+  function stModes() { var m = can('עמדה') ? myStations().slice() : []; if (can('נגמר')) m.push(OUTK); return m; }
+  function outCount() {   // null = not known yet (a worker's own list has only his stations' dishes)
+    var own = S.data.dishes.filter(function (x) { return x.avail === 'נגמר'; }).length;
+    if (!can('נגמר') || can('מנות ומחירים')) return own;   // the whole menu is here (manager), or only his station counts
+    return S.outRows ? S.outRows.length : null;
+  }
   function renderStation() {
-    var sts = myStations(), many = sts.length > 1, st = sts.indexOf(S.pickStation) >= 0 ? S.pickStation : sts[0];
-    $('stationPick').classList.toggle('hidden', !many);
-    if (many) { $('stationPick').innerHTML = sts.map(function (c) { return '<option' + (c === st ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
-    $('stationTitle').textContent = 'עמדת ' + st;
+    var modes = stModes(), st = modes.indexOf(S.pickStation) >= 0 ? S.pickStation : modes[0], isOut = st === OUTK;
+    S.pickStation = st;
+    $('stationPick').classList.toggle('hidden', modes.length < 2);
+    if (modes.length > 1) $('stationPick').innerHTML = modes.map(function (c) {
+      var n = c === OUTK ? (S.outRows ? S.outRows.length : outCount()) : 0;
+      return '<button class="chip' + (c === OUTK ? ' outc' : '') + (c === st ? ' on' : '') + '" data-st="' + esc(c) + '">' +
+        (c === OUTK ? 'נגמר' + (n ? ' · <span class="num">' + n + '</span>' : '') : esc(c)) + '</button>';
+    }).join('');
+    $('stationTitle').textContent = isOut ? 'מה נגמר עכשיו' : 'עמדת ' + st;
+    $('copyOut').classList.toggle('hidden', !isOut);
+    $('sq').placeholder = isOut ? 'חיפוש במה שנגמר' : 'חיפוש בעמדה';
+    if (isOut) return renderOutList();
     var q = S.sq.trim().toLowerCase(), lastCat = '';
     var list = S.data.dishes.filter(function (d) { return d.station === st && (!q || (d.he + ' ' + d.code + ' ' + d.en).toLowerCase().indexOf(q) >= 0); });
     $('stationList').innerHTML = list.map(function (d) {
@@ -1990,8 +2004,10 @@ window.KARVE_APP = true;
   }
   function setAvail(code, a) {
     var d = dish(code), old = d.avail; if (old === a) return;
-    d.avail = a; render();
-    call('setAvail', S.token, code, a).then(function () { toast(d.he + ': ' + a); })
+    d.avail = a;
+    if (a === 'יש' && S.outRows) S.outRows = S.outRows.filter(function (r) { return !(r.code === code && !r.size); });   // off the 'נגמר' list at once
+    render();
+    call('setAvail', S.token, code, a).then(function () { S.outStale = true; toast(d.he + ': ' + a); })
       .catch(function (e) { d.avail = old; render(); toast(e.message, true); });
   }
   function bumpCount(id, delta) {
@@ -1999,20 +2015,31 @@ window.KARVE_APP = true;
     var old = s.count, nv = Math.max(0, Number(old) + delta); if (nv === old) return;
     s.count = nv; render();
     call('setCount', S.token, id, nv).then(function (r) {
+      S.outStale = true;
       if (r.closed) { dish(r.dish).avail = 'נגמר'; render(); toast('נגמר – כל הגדלים ב־0'); }
     }).catch(function (e) { s.count = old; render(); toast(e.message, true); });
   }
 
-  // ---------- sold out ----------
+  // ---------- sold out: the 'נגמר' tab of the same page ----------
   var outText = '';
-  function renderOut() {
-    $('outList').innerHTML = '<div class="empty">טוען…</div>';
-    call('getSoldOut', S.token).then(function (rows) {
-      outText = rows.map(function (r) { return r.he + (r.size ? ' – ' + r.size : ''); }).join('\n');
-      $('outList').innerHTML = rows.map(function (r) {
-        return '<div class="orow"><b>' + esc(r.he) + '</b>' + (r.size ? ' · ' + bidi(r.size) : '') + '<div class="muted">' + esc(r.cat) + ' · עמדת ' + esc(r.station) + '</div></div>';
-      }).join('') || '<div class="empty">הכול במלאי 👍</div>';
-    }).catch(function (e) { $('outList').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  function loadOut() {
+    if (S.outBusy) return; S.outBusy = true; S.outStale = false;
+    call('getSoldOut', S.token).then(function (rows) { S.outRows = rows; S.outFail = false; })
+      .catch(function (e) { S.outFail = true; if (S.view === 'viewStation') { if (!S.outRows) S.outRows = []; toast(e.message, true); } })
+      .then(function () { S.outBusy = false; if (S.view === 'viewStation') renderStation(); else if (S.view === 'viewHome') renderHome(); });
+  }
+  function renderOutList() {
+    if (!S.outRows || S.outStale) loadOut();
+    var rows = S.outRows; if (!rows) { $('stationList').innerHTML = '<div class="empty">טוען…</div>'; return; }
+    outText = rows.map(function (r) { return r.he + (r.size ? ' – ' + r.size : ''); }).join('\n');   // Wolt gets the whole list
+    var q = S.sq.trim().toLowerCase(), mine = can('עמדה') ? myStations() : [];
+    var list = rows.filter(function (r) { return !q || (r.he + ' ' + r.code + ' ' + (r.size || '')).toLowerCase().indexOf(q) >= 0; });
+    $('stationList').innerHTML = list.map(function (r) {
+      var back = !r.size && mine.indexOf(r.station) >= 0;   // a whole dish of my station: back to 'יש' from here
+      return '<div class="orow"><div class="top2"><div class="name"><b>' + esc(r.he) + '</b>' + (r.size ? ' · ' + bidi(r.size) : '') +
+        '<div class="muted">' + esc(r.cat) + ' · עמדת ' + esc(r.station) + '</div></div>' +
+        (back ? '<div class="yn"><button class="y" data-a="יש" data-code="' + esc(r.code) + '">יש</button></div>' : '') + '</div></div>';
+    }).join('') || '<div class="empty">' + (q ? 'לא נמצא' : S.outFail ? 'לא הצלחתי לטעון את הרשימה – לנסות שוב בעוד רגע' : 'הכול במלאי 👍') + '</div>';
   }
   function copyOut() {
     var done = function () { toast('הרשימה הועתקה'); };
@@ -5701,7 +5728,11 @@ window.KARVE_APP = true;
     $('results').onclick = function (e) { var it = e.target.closest('.item'); if (it) openCard(it.getAttribute('data-code')); };
     $('addBtn').onclick = function () { openCard(''); };
     $('sq').oninput = function () { S.sq = this.value; renderStation(); };
-    $('stationPick').onchange = function () { S.pickStation = this.value; renderStation(); };
+    $('stationPick').onclick = function (e) {
+      var b = e.target.closest('[data-st]'); if (!b || b.getAttribute('data-st') === S.pickStation) return;
+      S.pickStation = b.getAttribute('data-st'); if (S.pickStation === OUTK) S.outStale = true;
+      S.sq = ''; $('sq').value = ''; renderStation(); window.scrollTo(0, 0);
+    };
     $('stationList').onclick = function (e) {
       var a = e.target.getAttribute('data-a'); if (a) return setAvail(e.target.getAttribute('data-code'), a);
       var c = e.target.getAttribute('data-c'); if (c) bumpCount(c, Number(e.target.getAttribute('data-d')));
