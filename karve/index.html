@@ -841,6 +841,7 @@ nav.bottom{display:none}
 #viewReturns .savebar.hidden{display:none}
 #viewReturns .savebar .primary.big{flex:1;max-width:520px;margin:0}
 .rmore{font-size:13px;color:var(--muted);margin:10px 2px 4px}
+.fwsheet{font-size:13px;font-weight:700;color:var(--muted);margin:10px 2px 4px}
 .rfree{display:block;width:100%;margin-top:8px;background:transparent;border:1px dashed var(--green);border-radius:12px;padding:12px;color:var(--green);font-weight:700;font-size:15px;cursor:pointer}
 #viewReturns .savebar.two{gap:10px}
 #viewReturns .savebar.two .primary.big{max-width:360px}
@@ -1745,6 +1746,10 @@ window.KARVE_APP = true;
     if (can('מנות ומחירים')) {
       var miss = d.dishes.filter(function (x) { return missingPrice(x); }).length;
       T.push({ v: 'viewSearch', i: 'dishes', t: 'מנות ומחירים', s: 'כל המנות · חיפוש · קטגוריות' + (miss ? ' · <span class="red">' + miss + '</span> בלי מחיר' : '') });
+    }
+    if (factOk && can('אישור הזמנות מפעל')) {   // 27.12 Yoel: "another tab – orders to approve"
+      var wAll = S.fTabs ? S.fTabs.tabs.filter(function (t) { return fWaiting(t) && !fFinal(t); }).length : null;
+      T.push({ v: 'viewFactory', fk: 'wait', i: 'factory', t: 'הזמנות לאישור', s: wAll ? '<span class="cnt"><span class="num">' + wAll + '</span> ' + (wAll > 1 ? 'ממתינות' : 'ממתינה') + ' לאישור</span>' : wAll === 0 ? 'אין הזמנות שממתינות' : 'מה שעובדים שלחו לאישור' });
     }
     fks.forEach(function (k) {   // 26.12 – Yoel: 3 separate buttons, each given on its own
       var wait = S.fTabs ? S.fTabs.tabs.filter(function (t) { return t.key === k && fWaiting(t) && !fFinal(t); }).length : 0;
@@ -3042,6 +3047,13 @@ window.KARVE_APP = true;
   function renderFactory() {
     if (!S.fTabs) { if (!S.fLoading) { S.fLoading = 1; loadFactory().then(function () { S.fLoading = 0; }); } $('fList').innerHTML = '<div class="empty">טוען את גיליונות ההזמנה…</div>'; return; }
     var T = S.fTabs.tabs, keys = factKeys();
+    if (S.fKey === 'wait' && can('אישור הזמנות מפעל')) {   // 27.12 – orders to approve, from all 3 sheets
+      var w = T.filter(function (t) { return fWaiting(t) && !fFinal(t); });
+      $('fHead').textContent = 'הזמנות לאישור';
+      $('fList').innerHTML = w.map(function (t) { return '<div class="fwsheet">' + esc(FTILE[t.key] ? FTILE[t.key][0] : t.sheet) + '</div>' + fcardHtml(t); }).join('') ||
+        '<div class="empty">אין הזמנות שממתינות לאישור ✔</div>';
+      return;
+    }
     if (keys.indexOf(S.fKey) < 0) S.fKey = keys[0];
     $('fHead').textContent = FTILE[S.fKey] ? FTILE[S.fKey][0] : 'הזמנה מהמפעל';
     $('fList').innerHTML = [S.fKey].map(function (k) {
@@ -3152,7 +3164,7 @@ window.KARVE_APP = true;
       (o.deadline && !fin ? '<span>מועד אחרון <b>' + esc(o.deadline) + '</b></span>' : '') +
       (o.event ? '<span><b>' + esc(o.event) + '</b></span>' : '') +
       '<span class="pill ' + st[0] + '">' + esc(st[1]) + '</span></div>' +
-      (fWaiting(o) || fOk(o) ? '<div class="review">' + esc((fOk(o) ? 'אישר: ' : 'נשלחה לאישור · ') + fWho(o)) + (fOk(o) ? '<br>השליחה למפעל: הכפתור הירוק בגיליון, או לכתוב לי „שלח הזמנה”' : '') + '</div>' : '') +
+      (fWaiting(o) || fOk(o) ? '<div class="review">' + esc((fOk(o) ? 'אישר: ' : 'נשלחה לאישור · ') + fWho(o)) + (fOk(o) && !fin && !o.canSend ? '<br>לשליחה ליעל: הכפתור הירוק בגיליון (במחשב), או לכתוב ל-Claude „שלח הזמנה”' : '') + '</div>' : '') +
       (fin ? '<div class="review">ההזמנה סופית – אפשר רק לראות</div>' : !o.canEdit ? '<div class="review">אפשר לראות ולאשר – למלא כמויות צריך את הכפתור „' + esc(FTILE[F.key][0]) + '”</div>' : '') + '</div>';
     F.secs = []; F.hl = o.hist.map(histLabel); F.md = o.hist.map(fHistDay);
     o.rows.forEach(function (x) { if (x.sec && F.secs.indexOf(x.sec) < 0) F.secs.push(x.sec); });
@@ -3224,7 +3236,10 @@ window.KARVE_APP = true;
     var o = S.fact.o, n = fChanges().length, b = '';
     var save = '<button class="primary big alt" id="feSave"' + (n ? '' : ' disabled') + '>שמירה' + (n ? ' (' + n + ')' : '') + '</button>';
     if (fFinal(o)) b = '<div class="done">ההזמנה סופית · ' + (o.sent ? 'נשלחה למפעל' : 'סופי') + '</div>';
-    else if (o.canApprove) b = (o.canEdit ? save : '') + (fOk(o) && !n ? (o.canSend ? '<button class="primary big" id="feYael">📤 שליחה ליעל</button>' : '<div class="done">✔ אושרה</div>') : '<button class="primary big" id="feOk">✔ אישור ההזמנה</button>');
+    // 27.12 Yoel: "it should have been a button – send the order, and save automatically". Once the sheet's send door is
+    // connected, whoever approves gets ONE button: it saves, approves and sends to Yael (the green button's own mail).
+    else if (o.canApprove && o.canSend) b = (o.canEdit && n ? save : '') + '<button class="primary big" id="feYael">📤 ' + (n || !fOk(o) ? 'שמירה ושליחה ליעל' : 'שליחה ליעל') + '</button>';
+    else if (o.canApprove) b = (o.canEdit ? save : '') + (fOk(o) && !n ? '<div class="done">✔ אושרה · לשליחה: הכפתור הירוק בגיליון</div>' : '<button class="primary big" id="feOk">✔ אישור ההזמנה</button>');
     else if (o.canEdit) b = save + '<button class="primary big" id="feSend">' + (fWaiting(o) && !n ? '✓ נשלחה לאישור' : 'שליחה לאישור') + '</button>';
     $('feBar').innerHTML = b;
   }
@@ -3237,25 +3252,40 @@ window.KARVE_APP = true;
     q = Math.max(0, Math.min(9999, Math.round(q * 100) / 100));
     (S.fact.ch[x.r] || (S.fact.ch[x.r] = {})).qty = q; fRedraw(x);
   }
+  // 27.12 Yoel: "it says it's saved already… then it says I'm going to lose it". The order was sent (final) while the
+  // screen still held its old changes. Whenever the sheet answers that the order is final / sent, the screen reloads it
+  // from the sheet and drops the changes (a final order can't take them anyway).
+  function factRefresh(F, why) {
+    return call('getFactoryOrder', S.token, F.key, F.tab).then(function (o) {
+      if (S.fact !== F) return;
+      if (fFinal(o) || !fChanges().length) { F.o = o; F.ch = {}; S.fTabs = null; drawFact(); }
+      if (why && fFinal(o)) toast(why);
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () {   // back to the app with an order open: was it sent meanwhile?
+    var F = S.fact;
+    if (!document.hidden && F && F.o && !S.fBusy && !fFinal(F.o) && !$('factEdit').classList.contains('hidden')) factRefresh(F, 'ההזמנה נשלחה בינתיים – רואים את מה שנשלח');
+  });
+  function factFinalErr(e) { return /כבר סופית|כבר נשלחה|נשלחה למפעל/.test(String(e && e.message || '')); }
   function factSave(mode) {   // 'save' | 'send' | 'ok'
     var F = S.fact; if (!F || !F.o || S.fBusy) return;
     var ch = fChanges();
     if (mode === 'send' && !fCount()) return toast('אין כמויות בהזמנה', true);
-    if (mode === 'ok' && !confirm('לאשר את ' + FKEYS[F.key] + ' – ' + tabTitle(F.o) + '?\n\n' + (F.o.canSend ? 'אחרי האישור יופיע כאן „📤 שליחה ליעל”.' : 'השליחה למפעל נשארת כמו היום: הכפתור הירוק בגיליון, או לכתוב לי „שלח הזמנה”.'))) return;
+    if (mode === 'ok' && !confirm('לאשר את ' + FKEYS[F.key] + ' – ' + tabTitle(F.o) + '?\n\n' + (ch.length ? 'הכמויות יישמרו קודם.\n' : '') + 'האישור עוד לא שולח ליעל. לשליחה: הכפתור הירוק בגיליון (במחשב), או לכתוב ל-Claude „שלח הזמנה”.')) return;
     S.fBusy = true; $('feBar').classList.add('loading');
     var p = F.o.canEdit && (ch.length || mode === 'send') ? call('saveFactoryOrder', S.token, F.key, F.tab, ch, mode === 'send') : Promise.resolve(F.o);
     p.then(function (o) { return mode === 'ok' ? call('approveFactoryOrder', S.token, F.key, F.tab) : o; })
       .then(function (o) {
         if (S.fact !== F) return;
         F.o = o; F.ch = {}; S.fTabs = null; drawFact();
-        toast(mode === 'ok' ? 'ההזמנה אושרה ✔' : mode === 'send' ? 'נשלחה לאישור' : 'נשמר בגיליון');
-      }).catch(function (e) { toast(e.message, true); })
+        toast(mode === 'ok' ? 'ההזמנה אושרה ✔' : mode === 'send' ? 'נשמר ונשלח ליואל לאישור ✔' : 'נשמר בגיליון');
+      }).catch(function (e) { if (factFinalErr(e)) factRefresh(F, 'ההזמנה כבר נשלחה – הכול שמור בגיליון ✔'); else toast(e.message, true); })
       .then(function () { S.fBusy = false; $('feBar').classList.remove('loading'); });
   }
   // 27.12 – send to Yael from the app: the order sheet's own send script does it (same mail, file and note as the green button)
-  function sendYael() {
+  function sendYael() {   // save (if changed) → approve (if not yet) → the sheet's own send script mails it to Yael
     var F = S.fact; if (!F || !F.o || S.fBusy) return;
-    var o = F.o, rows = o.rows.filter(function (x) { return fq(x) > 0; });
+    var o = F.o, rows = o.rows.filter(function (x) { return fq(x) > 0; }), ch = fChanges();
     if (!rows.length) return toast('אין כמויות בהזמנה', true);
     var mon = new Date().getMonth();
     if (F.key === 'daily' && (mon >= 10 || mon <= 2)) {   // winter: the same soup question as the green button
@@ -3265,25 +3295,27 @@ window.KARVE_APP = true;
         return;
       }
     }
-    var eng = F.key === 'daily' ? rows.filter(function (x) { return /אנגליש/.test(x.sec || ''); }) : [];
+    var total = rows.reduce(function (a, x) { return a + fq(x); }, 0);
+    if (!confirm('📤 ' + (ch.length ? 'לשמור ולשלוח' : 'לשלוח') + ' ליעל עכשיו?\n\n' + FKEYS[F.key] + ' – ' + tabTitle(o) + '\n' + rows.length + ' שורות, סה״כ ' + qtxt(total) +
+      '\n\nאחרי השליחה הלשונית הופכת ל„סופי”.')) return;
     S.fBusy = true; $('feBar').classList.add('loading');
-    call('sendPreview', S.token, F.key, F.tab).then(function (p) {
-      S.fBusy = false; $('feBar').classList.remove('loading');
-      var msg = '📤 לשלוח ליעל עכשיו?\n\n' + (p && p.subject ? p.subject + '\n' : '') + rows.length + ' שורות' +
-        (eng.length ? '\n\n⚠️ ' + eng.length + ' פריטי אנגליש יוצאים באותו קובץ – הכפתור עוד לא מפריד אותם.' : '') +
-        '\n\nאחרי השליחה הלשונית הופכת ל„סופי”.';
-      if (!confirm(msg)) return;
-      S.fBusy = true; $('feBar').classList.add('loading');
-      return call('sendNow', S.token, F.key, F.tab).then(function (x) {
+    var p = o.canEdit && ch.length ? call('saveFactoryOrder', S.token, F.key, F.tab, ch, false) : Promise.resolve(o);
+    p.then(function (o2) { if (S.fact === F) { F.o = o2; F.ch = {}; } return fOk(o2) ? o2 : call('approveFactoryOrder', S.token, F.key, F.tab); })
+      .then(function () { return call('sendNow', S.token, F.key, F.tab); })
+      .then(function (x) {
         if (S.fact !== F) return;
         F.o = x; F.ch = {}; S.fTabs = null; drawFact(); loadAlarm(true);
         toast('נשלח ליעל ✔');
-      });
-    }).catch(function (e) { toast(e.message, true); })
+      }).catch(function (e) {
+        if (factFinalErr(e)) return factRefresh(F, 'ההזמנה כבר נשלחה – הכול שמור בגיליון ✔');
+        toast(e.message, true); factRefresh(F);
+      })
       .then(function () { S.fBusy = false; $('feBar').classList.remove('loading'); });
   }
+
   function closeFact() {
-    if (S.fact && fChanges().length && !confirm('יש כמויות שלא נשמרו. לצאת בלי לשמור?')) return;
+    if (S.fact && S.fBusy) return toast('שומר… רגע');   // 27.12: back during a save asked "leave without saving?" while it was saving
+    if (S.fact && S.fact.o && !fFinal(S.fact.o) && fChanges().length && !confirm('יש כמויות שלא נשמרו. לצאת בלי לשמור?')) return;
     $('factEdit').classList.add('hidden'); S.fact = null;
     if (S.view === 'viewFactory') renderFactory();
     if (S.view === 'viewHome') renderHome();
@@ -3626,6 +3658,7 @@ window.KARVE_APP = true;
     if ((S.view === 'viewReturns' && rDirty() || modDirty()) && !confirm('יש שינויים שלא נשמרו. לעבור בלי לשמור?')) return;
     MODS.forEach(function (m) { (m.sheets || []).forEach(function (x) { if ($(x[0]) && !$(x[0]).classList.contains('hidden')) $(x[0]).classList.add('hidden'); }); });
     if (key.indexOf('ret_') === 0) { if (can('השמדות')) { S.rKey = key.slice(4); S.rLoc = S.rKey === 'karve' ? 'karve' : 'kardo'; S.rFresh = false; S.ret = null; show('viewReturns'); } return; }
+    if (key === 'approve' && can('אישור הזמנות מפעל')) { S.fKey = 'wait'; S.fTabs = null; show('viewFactory'); return; }
     if (factKeys().indexOf(key) >= 0) { S.fKey = key; show('viewFactory'); }
   }
 
