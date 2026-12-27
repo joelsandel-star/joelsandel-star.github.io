@@ -3536,7 +3536,7 @@ window.KARVE_APP = true;
           var sub = [], all = x.ready >= x.qty;
           if (x.size) sub.push('<span>' + bidi(x.size) + '</span>');
           if (x.ready) sub.push('<span class="bdok">✓ ' + (all ? (x.qty === 1 ? 'מוכנה' : 'כולן מוכנות') : '<span class="num">' + qtxt(x.ready) + '</span> ' + (x.ready === 1 ? 'מוכנה' : 'מוכנות')) + '</span>');
-          return '<div class="fline bdline' + (all ? ' ready' : '') + '"><div class="main"><div class="name">' + esc(x.name) + '</div>' +
+          return '<div class="fline bdline' + (all ? ' ready' : '') + '"><div class="main"><div class="name">' + bidi(x.name) + '</div>' +
             (sub.length ? '<div class="sub">' + sub.join('') + '</div>' : '') + '</div><b class="fq num">' + qtxt(x.qty) + '×</b></div>';
         }).join('') +
         d.orders.map(function (o) {
@@ -4028,7 +4028,7 @@ window.KARVE_APP = true;
   function qOpen(src, copy) {
     var D;
     if (src) {
-      D = { no: copy ? 0 : src.no, key: copy ? qKey() : src.key, status: copy ? 'טיוטה' : src.status, order: copy ? 0 : src.order || 0,
+      D = { no: copy ? 0 : src.no, key: copy ? qKey() : src.key, status: copy ? 'טיוטה' : src.status, order: copy ? 0 : src.order || 0, ver: copy ? 0 : src.ver || 0,
             name: src.name, phone: src.phone, event: src.event, people: src.people || 0, note: src.note || '', brand: src.brand || qBrand(),
             items: sortItems(src.items).map(function (x) {
               var it = { id: x.id, code: x.code, qty: x.qty };
@@ -4039,7 +4039,7 @@ window.KARVE_APP = true;
             dlvType: src.dlv && src.dlv.type === 'משלוח' ? 'משלוח' : 'איסוף', dlvPrice: src.dlv && src.dlv.price !== '' && src.dlv.price != null ? src.dlv.price : '',
             address: (src.dlv && src.dlv.address) || '', disc: src.disc ? { kind: src.disc.kind, v: src.disc.v } : null };
     } else {
-      D = { no: 0, key: qKey(), status: 'טיוטה', order: 0, name: '', phone: '', event: '', people: 0, note: '', brand: qBrand(), items: [],
+      D = { no: 0, key: qKey(), status: 'טיוטה', order: 0, ver: 0, name: '', phone: '', event: '', people: 0, note: '', brand: qBrand(), items: [],
             disp: false, dispPrice: '', dlvType: 'איסוף', dlvPrice: '', address: '', disc: null };
     }
     S.qd = D; S.qeQ = ''; S.qeCat = '';
@@ -4053,7 +4053,7 @@ window.KARVE_APP = true;
   }
   function qOut() {   // what goes to saveQuote
     var D = S.qd;
-    return { no: D.no, key: D.key, name: D.name.trim(), phone: D.phone.trim(), event: D.event, people: D.people, note: D.note.trim(), brand: D.brand,
+    return { no: D.no, key: D.key, ver: D.ver || 0, name: D.name.trim(), phone: D.phone.trim(), event: D.event, people: D.people, note: D.note.trim(), brand: D.brand,
              disp: D.disp, dlv: { type: D.dlvType, price: D.dlvType === 'משלוח' ? D.dlvPrice : '', address: D.dlvType === 'משלוח' ? D.address.trim() : '' },
              disc: D.disc, items: D.items.map(function (x) {
                return x.code === '*' ? { code: '*', qty: x.qty, he: x.he, price: x.price === '' || x.price == null ? '' : Number(x.price) } : { id: x.id, code: x.code, qty: x.qty };
@@ -4151,7 +4151,7 @@ window.KARVE_APP = true;
     $('qeBasketH').textContent = D.items.length ? 'בהצעה · ' + lines(D.items.length) : 'בהצעה';
     $('qeBasket').innerHTML = D.items.length ? D.items.map(function (it) {
       var f = qInfo(it), has = f.price !== '' && f.price != null;
-      return '<div class="bk"><div class="main"><div class="name">' + esc(f.he) + (f.size ? ' <span class="muted">· ' + qSize(f.size) + '</span>' : '') + '</div>' +
+      return '<div class="bk"><div class="main"><div class="name">' + bidi(f.he) + (f.size ? ' <span class="muted">· ' + qSize(f.size) + '</span>' : '') + '</div>' +
         '<div class="sub">' + (has ? (it.qty !== 1 ? bidi(money(f.price)) + ' × <span class="num">' + qtxt(it.qty) + '</span> = ' : '') + bidi(money(qr2(f.price * it.qty))) : '<span class="flag">חסר מחיר</span>') + '</div></div>' +
         stepHtml(keyOf(it), it.qty) + '</div>';
     }).join('') : '<div class="hint muted">עוד לא נבחרו פריטים</div>';
@@ -4211,7 +4211,7 @@ window.KARVE_APP = true;
       qPut(Q);
       if (S.qd === D) {
         var moved = JSON.stringify(qOut()) !== snap;
-        D.no = Q.no; D.status = Q.status; D.order = Q.order || 0;
+        D.no = Q.no; D.status = Q.status; D.order = Q.order || 0; D.ver = Q.ver || 0;
         if (!moved) {
           D.items = Q.items.map(function (x) { return { id: x.id, code: x.code, qty: x.qty, he: x.he, size: x.size, price: x.price }; });
           D.dispPrice = Q.disp && Q.disp.on ? Q.disp.price : '';
@@ -4267,7 +4267,7 @@ window.KARVE_APP = true;
   function qRowsOf(Q) {
     var rows = sortItems(Q.items).map(function (x) {
       var has = x.price !== '' && x.price != null;
-      return '<tr><td class="nm">' + esc(x.he) + '</td><td class="sz">' + qSize(x.size) + '</td><td class="c"><span class="num">' + qtxt(x.qty) + '</span></td>' +
+      return '<tr><td class="nm">' + bidi(x.he) + '</td><td class="sz">' + qSize(x.size) + '</td><td class="c"><span class="num">' + qtxt(x.qty) + '</span></td>' +
         '<td class="m">' + (has ? bidi(money(x.price)) : '') + '</td><td class="m"><b>' + (has ? bidi(money(qr2(x.price * x.qty))) : '—') + '</b></td></tr>';
     });
     if (Q.disp && Q.disp.on && Q.people > 0 && Q.disp.price !== '') rows.push('<tr class="dsp"><td class="nm">חד פעמי</td><td class="sz">לאדם</td><td class="c"><span class="num">' + Q.people + '</span></td>' +
@@ -4745,7 +4745,7 @@ window.KARVE_APP = true;
       L.forEach(function (t) {
         var d = sftDone(st, w, t.text), busy = !!S.sftPend[sftKey(st, w, t.text)];
         h += '<div class="fline sftline' + (d ? ' has' : '') + (busy ? ' wait' : '') + '" data-i="' + rows.length + '"><span class="ck" aria-hidden="true">✓</span>' +
-          '<div class="main"><div class="name">' + esc(t.text) + '</div>' + (d ? '<div class="sub"><span>' + esc(d.by) + ' · <span class="num">' + esc(d.at) + '</span></span></div>' : '') + '</div></div>';
+          '<div class="main"><div class="name">' + bidi(t.text) + '</div>' + (d ? '<div class="sub"><span>' + esc(d.by) + ' · <span class="num">' + esc(d.at) + '</span></span></div>' : '') + '</div></div>';
         rows.push(t);
       });
     });
@@ -4791,7 +4791,7 @@ window.KARVE_APP = true;
     [].forEach.call($('sftEWhen').children, function (b) { b.classList.toggle('on', b.getAttribute('data-w') === E.w); });
     $('sftEInfo').textContent = 'עמדת ' + E.st;
     $('sftEList').innerHTML = L.length ? L.map(function (t, i) {
-      return '<div class="fline sftrow' + (t.on ? '' : ' off') + '" data-i="' + i + '"><div class="main" data-act="txt"><div class="name">' + esc(t.text) + '</div>' +
+      return '<div class="fline sftrow' + (t.on ? '' : ' off') + '" data-i="' + i + '"><div class="main" data-act="txt"><div class="name">' + bidi(t.text) + '</div>' +
         (t.on ? '' : '<div class="sub"><span>כבויה – העובדים לא רואים אותה</span></div>') + '</div>' +
         '<button class="chip' + (t.on ? '' : ' on') + '" data-act="on">' + (t.on ? 'כיבוי' : 'הפעלה') + '</button>' +
         '<span class="qty"><button data-mv="-1" aria-label="למעלה"' + (i ? '' : ' disabled') + '>▲</button><button data-mv="1" aria-label="למטה"' + (i < L.length - 1 ? '' : ' disabled') + '>▼</button></span></div>';
@@ -4944,7 +4944,7 @@ window.KARVE_APP = true;
   function stkItemLine(it) {
     var sub = it.rows.length === 1 ? esc(it.rows[0].s) + (it.rows[0].min !== '' ? ' · מינימום ' + stkN(it.rows[0].min) : '')
       : it.rows.map(function (x) { return '<span' + (stkLow(x) ? ' class="red"' : '') + '>' + esc(x.s) + ' ' + stkN(x.q) + '</span>'; }).join(' · ');
-    return '<div class="hrow' + (it.low ? ' ret' : '') + '" data-sn="' + esc(it.n) + '" data-ss=""><div class="main"><div class="name">' + esc(it.n) + '</div>' +
+    return '<div class="hrow' + (it.low ? ' ret' : '') + '" data-sn="' + esc(it.n) + '" data-ss=""><div class="main"><div class="name">' + bidi(it.n) + '</div>' +
       '<div class="sub">' + sub + '</div></div>' + stkAmt(it.q, it.u, it.low && it.rows.length === 1) + '</div>';   // the total is red only when it is the low storage itself
   }
   function stkRowLine(x, withStore) {
@@ -4952,7 +4952,7 @@ window.KARVE_APP = true;
     if (withStore) bits.push(esc(x.s));
     if (x.min !== '') bits.push('מינימום ' + stkN(x.min) + (low ? ' · <span class="red">חסר ' + stkN(x.min - x.q) + '</span>' : ''));
     if (x.note) bits.push(esc(x.note));
-    return '<div class="hrow' + (low ? ' ret' : '') + '" data-sn="' + esc(x.n) + '" data-ss="' + esc(x.s) + '"><div class="main"><div class="name">' + esc(x.n) + '</div>' +
+    return '<div class="hrow' + (low ? ' ret' : '') + '" data-sn="' + esc(x.n) + '" data-ss="' + esc(x.s) + '"><div class="main"><div class="name">' + bidi(x.n) + '</div>' +
       (bits.length ? '<div class="sub">' + bits.join(' · ') + '</div>' : '') + '</div>' + stkAmt(x.q, x.u, low) + '</div>';
   }
   function stkDraw() {
