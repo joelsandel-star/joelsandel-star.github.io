@@ -1,5 +1,5 @@
 // Karve phone app – keeps the app's own files on the phone. The sheet's data never goes through here.
-var V = 'karve-73fce12c40', AUTH = 'karve-auth', EXEC = 'https://script.google.com/macros/s/AKfycbwHY4b0StnpWlpC5QNX0cVw6zFe3gHXfRd6JTX72pzJxWqGIJu8bPPUQ1BUZ7gFgnoIOA/exec', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'badge-96.png'];
+var V = 'karve-63735aac8f', AUTH = 'karve-auth', EXEC = 'https://script.google.com/macros/s/AKfycbwHY4b0StnpWlpC5QNX0cVw6zFe3gHXfRd6JTX72pzJxWqGIJu8bPPUQ1BUZ7gFgnoIOA/exec', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'badge-96.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V && k !== AUTH; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));

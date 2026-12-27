@@ -834,12 +834,14 @@ nav.bottom{display:none}
 #rSeg{margin-bottom:8px}
 #rSeg button.on,#rLoc button.on{background:var(--green);color:var(--cream)}
 #rLoc{margin-bottom:8px}
-.rmail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
-.rmail .ok{color:var(--ok);font-weight:700}
 #viewReturns .savebar{display:flex;justify-content:center}
 #viewReturns .savebar.hidden{display:none}
 #viewReturns .savebar .primary.big{flex:1;max-width:520px;margin:0}
 .rmore{font-size:13px;color:var(--muted);margin:10px 2px 4px}
+.rfree{display:block;width:100%;margin-top:8px;background:transparent;border:1px dashed var(--green);border-radius:12px;padding:12px;color:var(--green);font-weight:700;font-size:15px;cursor:pointer}
+#viewReturns .savebar.two{gap:10px}
+#viewReturns .savebar.two .primary.big{max-width:360px}
+#viewReturns .savebar .done{padding:16px 10px}
 /* ===== MODULES BEGIN ===== */
 /* — module: boards — */
 /* 27.12 boards to prepare – a day = a green title like the station title; a board = .fline with its count on the side */
@@ -969,14 +971,13 @@ nav.bottom{display:none}
 #stkList{margin-top:10px}
 #stkChips .chip.bad.on{color:#fff}
 /* ===== MODULES END ===== */
-</style>
-
 /* 27.12 previous order days */
 .panav{display:flex;justify-content:space-between;gap:8px;margin:4px 0 10px}
 .paweek{margin:14px 2px 6px;font-weight:800;color:var(--muted);font-size:14px}
 .paday{cursor:pointer}
 .paday .qn{font-weight:800}
 #fPast{margin:14px auto 0;display:block}
+</style>
 
 </head>
 <body>
@@ -1099,7 +1100,7 @@ nav.bottom{display:none}
       <div class="searchbar"><input id="rQ" type="search" placeholder="מוצר שלא ברשימה – שם או מק״ט" autocomplete="off"></div>
       <div id="rList" class="list flist"></div>
       <div class="spacer"></div>
-      <div class="savebar hidden" id="rBar"><button class="primary big" id="rSave">שמירה</button></div>
+      <div class="savebar hidden" id="rBar"></div>
     </main>
     <!-- ===== MODULES-VIEWS BEGIN ===== -->
 <!-- module: boards -->
@@ -5366,7 +5367,9 @@ window.KARVE_APP = true;
   // ---------- 27.12 returns (השמדות) ----------
   // Yoel: returns in the app. The worker counts what came back, + / – in the product's own unit, and saves. It goes into
   // the same 'השמדות' tabs as today (ready food → the daily sheet, salads → the salads sheet), under today's date.
-  function rq(x) { var c = S.rCh[x.sku]; return c !== undefined ? c : x.q; }
+  // a line's key: its code, or 'n:' + the name for a line typed by hand (27.12 Yoel: "give him a line to add stuff")
+  function rk(x) { return x.k || x.sku || ('n:' + x.name); }
+  function rq(x) { var c = S.rCh[rk(x)]; return c !== undefined ? c : x.q; }
   // Yoel 27.12: a gastro can come back as a quarter (¼ ½ ¾); kg / liter in halves; units whole. Tapping the number = type any amount.
   function rStep(u) { return /גסטר/.test(u || '') ? 0.25 : !u || /יח|מנה/.test(u) ? 1 : 0.5; }
   function rParse(v) {   // '0.25' · '0,25' · '¼' · '1¾' · '1/4' · '1 1/2' → a number
@@ -5381,7 +5384,7 @@ window.KARVE_APP = true;
     return F[f] ? (w ? w : '') + F[f] : qtxt(q);
   }
   function rDirty() { return !!S.ret && Object.keys(S.rCh || {}).some(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }); }
-  function rItem(sku) { return S.ret ? S.ret.items.filter(function (x) { return x.sku === sku; })[0] : null; }
+  function rItem(k) { return S.ret ? S.ret.items.filter(function (x) { return rk(x) === k; })[0] : null; }
   function loadRet() {
     var k = S.rKey, seq = S.rSeq = (S.rSeq || 0) + 1;
     $('rList').innerHTML = '<div class="empty">טוען…</div>'; $('rInfo').textContent = ''; $('rBar').classList.add('hidden');
@@ -5407,73 +5410,105 @@ window.KARVE_APP = true;
   }
   function rLocName(k) { return k === 'karve' ? 'קארוו' : 'קרדו דלי'; }
   function rKind(k) { return k === 'salads' ? 'סלטים' : k === 'karve' ? 'אוכל' : 'אוכל מוכן'; }
-  function rMailHtml(r, ch) {   // after saving: send the same list to Yael
-    if (!r.saved || ch) return '';
-    var m = r.mailed;
-    return '<div class="rmail">' + (m ? '<span class="ok">✓ נשלח ליעל ' + esc(m.at) + '</span><button class="chip" id="rMail">לשלוח שוב</button>'
-      : '<button class="chip on" id="rMail">📧 שליחה ליעל (' + r.saved + ')</button>') + '</div>';
+  // 27.12 Yoel: "there's no send button… the order goes out, the same hashmadot goes out" – a big send button at the bottom,
+  // like the order's '📤 שליחה ליעל'. With changes not saved yet it saves first, then sends (one tap).
+  function rBarHtml(r, ch) {
+    if (!r) return '';
+    var m = r.mailed, cnt = r.items.filter(function (x) { return rq(x) > 0; }).length;
+    if (ch) return '<button class="primary big alt" id="rSave">שמירה (' + ch + ')</button><button class="primary big" id="rSend">📤 שמירה ושליחה ליעל</button>';
+    if (!r.saved) return '';
+    if (m) return '<div class="done">✓ נשלח ליעל ' + esc(m.at) + '</div><button class="primary big alt" id="rSend">לשלוח שוב</button>';
+    return '<button class="primary big" id="rSend">📤 שליחה ליעל (' + cnt + ')</button>';
   }
   function sendRet() {
-    var r = S.ret; if (!r || S.rMailBusy) return;
-    if (rDirty()) return toast('קודם שומרים', true);
-    if (!confirm('לשלוח ליעל את רשימת ההשמדות?\n' + rLocName(r.key) + ' – ' + rKind(r.key) + ' · ' + r.dm + ' · ' + r.saved + ' מוצרים' + (r.mailed ? '\n(כבר נשלחה ב־' + r.mailed.at + ' – תישלח רשימה מעודכנת)' : ''))) return;
-    S.rMailBusy = true; if ($('rMail')) $('rMail').disabled = true;
-    call('sendReturns', S.token, r.key, r.iso).then(function (m) {
-      if (S.ret === r) { r.mailed = m; drawRet(); }
-      toast('נשלח ליעל ✔');
-    }).catch(function (e) { toast(e.message, true); if ($('rMail')) $('rMail').disabled = false; }).then(function () { S.rMailBusy = false; });
+    var r = S.ret; if (!r || S.rMailBusy || S.rBusy) return;
+    var dirty = rDirty(), cnt = r.items.filter(function (x) { return rq(x) > 0; }).length;
+    if (!cnt && !dirty) return toast('אין השמדות ברשימה', true);
+    if (!confirm((dirty ? 'לשמור ולשלוח ליעל' : 'לשלוח ליעל') + ' את רשימת ההשמדות?\n' + rLocName(r.key) + ' – ' + rKind(r.key) + ' · ' + r.dm + ' · ' + cnt + ' מוצרים' +
+      (r.mailed ? '\n(כבר נשלחה ב־' + r.mailed.at + ' – תישלח רשימה מעודכנת)' : ''))) return;
+    S.rMailBusy = true; Array.prototype.forEach.call($('rBar').querySelectorAll('button'), function (b) { b.disabled = true; });
+    (dirty ? saveRet(true) : Promise.resolve(r)).then(function (r2) {
+      if (!r2) throw new Error('');
+      return call('sendReturns', S.token, r2.key, r2.iso).then(function (m) {
+        if (S.ret && S.ret.key === r2.key && S.ret.iso === r2.iso) { S.ret.mailed = m; }
+        toast('נשלח ליעל ✔');
+      });
+    }).catch(function (e) { toast(e.message, true); }).then(function () { S.rMailBusy = false; drawRet(); });
+  }
+  function addFreeRet() {   // a product that is not in the list: typed by hand
+    if (!S.ret) return;
+    if (S.rBusy) return toast('שומר… רגע');
+    var nm = prompt('מה נזרק? שם המוצר (לא ברשימה)', (S.rQ || '').trim()); if (nm == null) return;
+    nm = nm.replace(/\s+/g, ' ').trim().slice(0, 60); if (!nm) return;
+    var k = 'n:' + nm, x = rItem(k), unit = "יחי'";
+    if (!x && S.ret.key !== 'salads') {
+      unit = prompt('יחידה – למשל: גסטרו, ק"ג, ליטר, יחידה', "יחי'"); if (unit == null) return;
+      unit = unit.replace(/\s+/g, ' ').trim().slice(0, 15) || "יחי'";
+    }
+    var step = rStep(x ? x.unit : unit);
+    var v = prompt('כמה נזרק – ' + nm + ' (' + (x ? x.unit : unit) + ')' + (step < 1 ? ' – אפשר ¼ ½ ¾' : ''), x ? String(rq(x) || '') : ''); if (v == null) return;
+    v = rParse(v);
+    if (isNaN(v) || v <= 0 || v > 9999) return toast('כמות לא תקינה', true);
+    if (!x) { x = { sku: '', k: k, name: nm, unit: unit, free: true, arrived: 0, q: 0 }; S.ret.items.push(x); }
+    S.rQ = ''; $('rQ').value = '';
+    setRQ(k, v);
   }
   function rlineHtml(x) {
     var q = rq(x), bits = [];
+    if (x.free) bits.push('<span>✍ נוסף ביד</span>');
     if (x.sku) bits.push('<span class="num">' + esc(x.sku) + '</span>');
     if (x.unit) bits.push('<span>' + esc(x.unit) + '</span>');
     if (x.brand) bits.push('<span>' + esc(x.brand) + '</span>');
     if (x.arrived) bits.push('<span>הגיע <span class="num">' + qtxt(x.arrived) + '</span></span>');
     if (x.shelf) bits.push('<span>במדף <span class="num">' + esc(x.shelf) + '</span></span>');
-    return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-rs="' + esc(x.sku) + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + '</div>' +
+    return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-rs="' + esc(rk(x)) + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + '</div>' +
       '<div class="sub">' + bits.join('') + '</div></div>' +
       '<span class="qty' + (q ? ' has' : '') + '"><button data-d="-1" aria-label="פחות">−</button><b class="num">' + rQtxt(q) + '</b><button data-d="1" aria-label="עוד">+</button></span></div>';
   }
   function drawRet() {
     var r = S.ret; if (!r) return;
     var n = r.items.filter(function (x) { return rq(x) > 0; }).length;
-    var chN = Object.keys(S.rCh).filter(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }).length;
     $('rInfo').innerHTML = '<b>' + rLocName(r.key) + '</b> · ' + rKind(r.key) + ' · רשימה של <b>היום ' + esc(r.dm) + '</b>' +
       (r.key !== 'salads' ? ' · מה שהגיע מ־' + esc(r.week.split('-').reverse().slice(0, 2).join('.')) : ' · משלוח ' + esc(r.tab || '')) +
-      (n ? ' · <b class="num">' + n + '</b> מוצרים נרשמו' : '') + rMailHtml(r, chN);
+      (n ? ' · <b class="num">' + n + '</b> מוצרים נרשמו' : '');
     var q = nrm(S.rQ || ''), list = r.items, extra = [];
     if (q) {
       var hit = function (x) { return nrm(x.name).indexOf(q) >= 0 || nrm(x.sku).indexOf(q) >= 0; };
       list = r.items.filter(hit);
-      var have = {}; r.items.forEach(function (x) { have[x.sku] = 1; });
+      var have = {}; r.items.forEach(function (x) { have[rk(x)] = 1; });
       extra = r.all.filter(function (p) { return !have[p.sku] && hit(p); }).slice(0, 25);
     }
     $('rList').innerHTML = (list.map(rlineHtml).join('') || (q ? '' : '<div class="empty">לא הגיע כלום השבוע – אפשר לחפש מוצר למעלה</div>')) +
       (extra.length ? '<div class="rmore">מוצרים שלא הגיעו השבוע</div>' + extra.map(function (p) { return rlineHtml({ sku: p.sku, name: p.name, unit: p.unit, brand: p.brand || '', arrived: 0, q: 0 }); }).join('') : '') +
-      (q && !list.length && !extra.length ? '<div class="empty">לא נמצא</div>' : '');
+      (q && !list.length && !extra.length ? '<div class="empty">לא נמצא</div>' : '') +
+      '<button class="rfree" id="rFree">＋ ' + (q && !list.length && !extra.length ? 'להוסיף „' + esc(S.rQ.trim().slice(0, 40)) + '” ביד' : 'משהו שלא ברשימה – לכתוב ביד') + '</button>';
     var ch = Object.keys(S.rCh).filter(function (k) { var x = rItem(k); return x && rq(x) !== x.q; }).length;
-    $('rBar').classList.toggle('hidden', !ch);
-    $('rSave').textContent = 'שמירה (' + ch + ')';
+    var bar = S.rMailBusy ? null : rBarHtml(r, ch);
+    if (bar !== null) { $('rBar').innerHTML = bar; $('rBar').classList.toggle('two', (bar.match(/<(button|div) /g) || []).length > 1); $('rBar').classList.toggle('hidden', !bar); }
   }
-  function setRQ(sku, v) {
-    if (S.rBusy) return toast('שומר… רגע');   // a tap during the save would be wiped by its answer
-    var x = rItem(sku);
+  function setRQ(k, v) {
+    if (S.rBusy || S.rMailBusy) return toast('שומר… רגע');   // a tap during the save would be wiped by its answer
+    var x = rItem(k);
     if (!x) {   // a product from the search: it joins the list
-      var p = S.ret.all.filter(function (y) { return y.sku === sku; })[0]; if (!p) return;
-      x = { sku: p.sku, name: p.name, unit: p.unit, brand: p.brand || '', arrived: 0, q: 0 }; S.ret.items.push(x);
+      var p = S.ret.all.filter(function (y) { return y.sku === k; })[0]; if (!p) return;
+      x = { sku: p.sku, k: p.sku, name: p.name, unit: p.unit, brand: p.brand || '', arrived: 0, q: 0 }; S.ret.items.push(x);
     }
     v = Math.max(0, Math.round(v * 100) / 100);
-    if (v === x.q) delete S.rCh[sku]; else S.rCh[sku] = v;
+    if (v === x.q) delete S.rCh[k]; else S.rCh[k] = v;
     drawRet();
   }
-  function saveRet() {
-    if (S.rBusy || !S.ret) return;
-    var lines = Object.keys(S.rCh).map(function (k) { return { sku: k, q: S.rCh[k] }; });
-    if (!lines.length) return;
-    S.rBusy = true; $('rSave').disabled = true;
-    call('saveReturns', S.token, S.ret.key, S.ret.iso, lines).then(function (r) {
-      S.ret = r; S.rCh = {}; drawRet(); toast('נשמר בגיליון ✔'); loadAlarm(true);
-    }).catch(function (e) { toast(e.message, true); }).then(function () { S.rBusy = false; $('rSave').disabled = false; });
+  function saveRet(quiet) {   // → a promise of the saved list (null if nothing was saved)
+    if (S.rBusy || !S.ret) return Promise.resolve(null);
+    var lines = Object.keys(S.rCh).map(function (k) {
+      var x = rItem(k);
+      return x && x.free ? { name: x.name, unit: x.unit, q: S.rCh[k] } : { sku: k, q: S.rCh[k] };
+    });
+    if (!lines.length) return Promise.resolve(S.ret);
+    S.rBusy = true; if ($('rSave')) $('rSave').disabled = true;
+    return call('saveReturns', S.token, S.ret.key, S.ret.iso, lines).then(function (r) {
+      S.ret = r; S.rCh = {}; S.rBusy = false; drawRet(); if (!quiet) toast('נשמר בגיליון ✔'); loadAlarm(true);
+      return r;
+    }).catch(function (e) { S.rBusy = false; toast(e.message, true); if ($('rSave')) $('rSave').disabled = false; if (quiet) throw new Error(''); return null; });
   }
   function bindReturns() {
     $('rLoc').onclick = function (e) {
@@ -5481,7 +5516,6 @@ window.KARVE_APP = true;
       if (rDirty() && !confirm('יש השמדות שלא נשמרו. לעבור בלי לשמור?')) return;
       S.rLoc = b.getAttribute('data-rl'); S.ret = null; S.rCh = {}; renderReturns();
     };
-    $('rInfo').onclick = function (e) { if (e.target.closest('#rMail')) sendRet(); };
     $('rSeg').onclick = function (e) {
       var b = e.target.closest('[data-rk]'); if (!b || b.getAttribute('data-rk') === S.rKey) return;
       if (rDirty() && !confirm('יש השמדות שלא נשמרו. לעבור בלי לשמור?')) return;
@@ -5489,18 +5523,22 @@ window.KARVE_APP = true;
     };
     $('rQ').oninput = function () { S.rQ = this.value; drawRet(); };
     $('rList').onclick = function (e) {
+      if (e.target.closest('#rFree')) return addFreeRet();
       var line = e.target.closest('[data-rs]'); if (!line || !S.ret) return;
-      var sku = line.getAttribute('data-rs'), x = rItem(sku) || S.ret.all.filter(function (y) { return y.sku === sku; })[0] || {};
-      var cur = rItem(sku) ? rq(rItem(sku)) : 0, d = e.target.getAttribute('data-d');
-      if (d) return setRQ(sku, cur + Number(d) * rStep(x.unit));
+      var k = line.getAttribute('data-rs'), x = rItem(k) || S.ret.all.filter(function (y) { return y.sku === k; })[0] || {};
+      var cur = rItem(k) ? rq(rItem(k)) : 0, d = e.target.getAttribute('data-d');
+      if (d) return setRQ(k, cur + Number(d) * rStep(x.unit));
       if (e.target.tagName === 'B') {
-        var v = prompt('כמה חזר – ' + (x.name || sku) + (x.unit ? ' (' + x.unit + ')' : '') + (rStep(x.unit) < 1 ? ' – אפשר ¼ ½ ¾' : ''), String(cur || '')); if (v == null) return;
+        var v = prompt('כמה חזר – ' + (x.name || k) + (x.unit ? ' (' + x.unit + ')' : '') + (rStep(x.unit) < 1 ? ' – אפשר ¼ ½ ¾' : ''), String(cur || '')); if (v == null) return;
         v = rParse(v);
         if (isNaN(v) || v < 0 || v > 9999) return toast('כמות לא תקינה', true);
-        setRQ(sku, v);
+        setRQ(k, v);
       }
     };
-    $('rSave').onclick = saveRet;
+    $('rBar').onclick = function (e) {
+      if (e.target.closest('#rSave')) saveRet();
+      else if (e.target.closest('#rSend')) sendRet();
+    };
   }
 
   // ---------- the phone's back button (26.12) ----------
