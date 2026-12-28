@@ -766,6 +766,11 @@ nav.bottom{display:none}
 .fline .sub{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 10px}
 .fline .sub .num{color:var(--ink)}
 .fline .sug{border:0;background:var(--ok-bg);color:var(--ok);font-weight:700;border-radius:999px;padding:1px 8px;font-size:12.5px;cursor:pointer}
+.fline .wk{border:1px solid var(--green);background:#fff;color:var(--green);font-weight:700;border-radius:999px;padding:0 8px;font-size:12.5px;cursor:pointer;line-height:1.6}
+.fline span.wk{cursor:default}
+.fline .wk b{color:var(--ink);font-weight:800}
+.fline .wk.z{border-style:dashed;color:var(--muted)}
+.fline .wk.z b{color:var(--muted);font-weight:400}
 .fline .fnote{font-size:13px;color:#6b5310;margin-top:3px}
 .fline .nbtn{border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:0;cursor:pointer;text-decoration:underline}
 .flist .sec-title{position:sticky;top:0;background:var(--cream);padding:6px 4px;margin:10px 0 0;z-index:1}
@@ -3274,7 +3279,7 @@ window.KARVE_APP = true;
   function fMonthOk() { var F = S.fact; return (F.key === 'salads' || F.key === 'karve' || F.key === 'galem') && (F.md || []).some(function (t) { return t; }); }
   function fInMonth(x) {
     var F = S.fact, from = Date.now() - 31 * 864e5;
-    return fq(x) > 0 || x.hist.some(function (v, i) { return v !== '' && v !== '0' && F.md[i] && F.md[i] >= from; });
+    return fq(x) > 0 || (x.wk && x.wk !== '0') || x.hist.some(function (v, i) { return v !== '' && v !== '0' && F.md[i] && F.md[i] >= from; });
   }
   function fMonthGet() { if (!S.fMonth) { try { S.fMonth = JSON.parse(localStorage.getItem('karve_fMonth') || '{}') || {}; } catch (e) { S.fMonth = {}; } } return S.fMonth; }
   function fMonthSet(key, on) { fMonthGet()[key] = !!on; try { localStorage.setItem('karve_fMonth', JSON.stringify(S.fMonth)); } catch (e) {} }   // kept on this phone
@@ -3300,6 +3305,9 @@ window.KARVE_APP = true;
     if (x.shelf) bits.push('<span>במדף <span class="num">' + esc(x.shelf) + '</span></span>');
     if (x.ret) bits.push('<span class="red">השמדות <span class="num">' + esc(x.ret) + '</span></span>');
     if (x.sug !== '' && x.sug !== '0') bits.push(edit && Number(x.sug) !== q ? '<button class="sug" data-sug="' + x.r + '">הצעה ' + esc(x.sug) + '</button>' : '<span>הצעה <span class="num">' + esc(x.sug) + '</span></span>');
+    // 28.12 Yoel: "the most important – what was ordered the same day last week": next to the suggestion, on its own (tap = take it)
+    if (x.wk) bits.push(edit && x.wk !== '0' && Number(String(x.wk).replace(',', '.')) !== q ? '<button class="wk" data-wk="' + x.r + '" title="' + esc(o.wk) + '">שבוע שעבר <b class="num">' + esc(x.wk) + '</b></button>'
+      : '<span class="wk' + (x.wk === '0' ? ' z' : '') + '" title="' + esc(o.wk) + '">שבוע שעבר <b class="num">' + esc(x.wk) + '</b></span>');
     return '<div class="fline' + (q > 0 ? ' has' : '') + '" data-r="' + x.r + '"><div class="main"><div class="name">' + esc(x.name || x.sku) + HCLOCK + '</div>' +
       '<div class="sub">' + bits.join('') + '</div>' +
       (note ? '<div class="fnote">✎ ' + esc(note) + '</div>' : '') +
@@ -3490,6 +3498,7 @@ window.KARVE_APP = true;
       if (ln && !e.target.closest('button') && (e.target.closest('.main') || e.target.closest('.fhist'))) return openHist(fRow(Number(ln.getAttribute('data-r'))));
       if (!fEditable()) return;
       var sg = e.target.closest('[data-sug]'); if (sg) { var y = fRow(Number(sg.getAttribute('data-sug'))); return setFQ(y, Number(y.sug) || 0); }
+      var wb = e.target.closest('[data-wk]'); if (wb) { var yw = fRow(Number(wb.getAttribute('data-wk'))); return setFQ(yw, Number(String(yw.wk).replace(',', '.')) || 0); }
       var nb = e.target.closest('[data-note]');
       if (nb) {
         var z = fRow(Number(nb.getAttribute('data-note'))), t = prompt('הערה למפעל – ' + z.name, fnote(z) || ''); if (t == null) return;
