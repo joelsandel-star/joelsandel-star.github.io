@@ -917,7 +917,10 @@ nav.bottom{display:none}
 .qsum b{color:var(--ink);font-weight:700}
 .qsum .off b{color:var(--red)}
 #qsList .qsv{font-size:18px;font-weight:800;min-width:56px;text-align:center;cursor:pointer}
-.qinner>#qpBrand{max-width:760px;margin-left:auto;margin-right:auto}
+.qinner>.qlook{max-width:760px;margin:4px auto 0;display:flex;align-items:center;gap:10px}
+.qlook>.muted{flex:0 0 auto;font-weight:700}
+.qlook .chips{margin:0}
+.qpbar .pbtns .primary.alt{background:var(--paper);color:var(--green);border:2px solid var(--green)}
 
 /* the quote page (A4) – the order slip's head and boxes, then a priced table */
 .qslip .qpage{padding:11mm 12mm 9mm}
@@ -1448,10 +1451,10 @@ nav.bottom{display:none}
         <button class="ghost back" id="qpBack">→ חזרה</button>
         <span class="muted" id="qpInfo"></span>
       </div>
-      <div class="chips wrap" id="qpBrand"></div>
-      <div class="pbar">
+      <div class="qlook"><span class="muted">עיצוב</span><div class="chips wrap" id="qpBrand"></div></div>
+      <div class="pbar qpbar">
         <span id="qpNote" class="muted"></span>
-        <span class="pbtns"><button class="primary" id="qpPdf" disabled>📄 PDF · שליחה / הדפסה</button></span>
+        <span class="pbtns"><button class="primary" id="qpImg" disabled>📤 וואטסאפ</button><button class="primary alt" id="qpPrint" disabled>🖨 הדפסה</button><button class="primary alt" id="qpPdf" disabled>📄 PDF</button></span>
       </div>
       <div id="qpMeasure" class="oslip slmeasure qslip" aria-hidden="true"></div>
       <div id="qpPages" class="oslip slpages qslip"></div>
@@ -4431,7 +4434,7 @@ window.KARVE_APP = true;
     if (M.off) rows.push(['הנחה', null, 'off']);
     qHtml($('qeSum'), (rows.length > 1 ? '<div class="qsum">' + rows.map(function (r) { return '<div' + (r[2] ? ' class="' + r[2] + '"' : '') + '><span>' + esc(r[0]) + '</span><b>' + (r[1] === null ? qNeg(M.off) : bidi(r[1])) + '</b></div>'; }).join('') + '</div>' : '') +
       '<div class="ototal"><span>סה״כ</span><b>' + bidi(money(M.total)) + '</b>' + (M.miss ? '<small class="muted">לא כולל ' + esc(lines(M.miss)) + ' בלי מחיר</small>' : '') + '</div>');
-    qHtml($('qeShow'), D.items.length ? '📄 הצעה · ' + bidi(money(M.total)) : '📄 הצעה ללקוח');
+    qHtml($('qeShow'), D.items.length ? '🖨 📤 הצעה · ' + bidi(money(M.total)) : '🖨 📤 הצעה ללקוח');
     [].forEach.call($('qeCats').children, function (b) { b.classList.toggle('on', b.getAttribute('data-qc') === S.qeCat); });
   }
   function qQty(key) { var it = S.qd.items.filter(function (x) { return keyOf(x) === key; })[0]; return it ? it.qty : 0; }
@@ -4604,7 +4607,7 @@ window.KARVE_APP = true;
   }
   function qMeta(Q) {
     var b = [['לקוח', esc(Q.name)]];
-    if (Q.phone) b.push(['טלפון', '<span class="num" dir="ltr">' + esc(Q.phone) + '</span>']);
+    if (Q.phone) b.push(['טלפון', '<span class="num" dir="ltr">' + esc(String(Q.phone).replace(/^'/, '')) + '</span>']);
     if (Q.people) b.push(['סועדים', '<span class="num">' + Q.people + '</span>']);
     if (Q.event) b.push(['תאריך האירוע', esc(qFullDay(Q.event))]);
     var dl = Q.dlv && Q.dlv.type === 'משלוח';
@@ -4677,10 +4680,10 @@ window.KARVE_APP = true;
     $('quotePrev').classList.remove('hidden'); $('quotePrev').scrollTop = 0;
     $('qpInfo').textContent = 'הצעה ' + Q.no;
     qDrawBrand();
-    $('qpPdf').disabled = true; $('qpNote').textContent = '';
+    qBtns(false); $('qpNote').textContent = '';
     $('qpPages').innerHTML = '<div class="empty">מכין את ההצעה…</div>';
     var seq = S.qpSeq = (S.qpSeq || 0) + 1;
-    fontsReady().then(function () { if (seq !== S.qpSeq) return; qLayout(); $('qpPdf').disabled = false; });
+    fontsReady().then(function () { if (seq !== S.qpSeq) return; qLayout(); qBtns(true); });
   }
   function qClosePrev() { S.qpSeq = (S.qpSeq || 0) + 1; $('quotePrev').classList.add('hidden'); document.body.classList.remove('qmode'); $('qpPages').innerHTML = ''; S.qp = null; }
   function qShow() {   // save when needed, then the page for the customer
@@ -4692,37 +4695,74 @@ window.KARVE_APP = true;
       qPreview(Q);
     }).catch(function () {});
   }
-  function qPdf() {   // the same PDF / picture steps as the menus and the order slip
-    var Q = S.qp, box = $('qpPages'), pages = [].slice.call(box.querySelectorAll('.ppage'));
-    if (!Q || !pages.length || ($('pdfPop') && $('pdfPop').classList.contains('busy'))) return;
-    var base = ('הצעת מחיר ' + Q.no + ' – ' + Q.name).replace(/[\\/:*?"<>|]/g, ''), name = base + '.pdf';
-    pdfPop('busy', 'מכין PDF…');
+  function qBtns(on) { ['qpImg', 'qpPrint', 'qpPdf'].forEach(function (id) { if ($(id)) $(id).disabled = !on; }); }
+  function qBase(Q) { return ('הצעת מחיר ' + Q.no + ' – ' + Q.name).replace(/[\\/:*?"<>|]/g, ''); }
+  function qCapture() {   // the quote pages as JPEG pictures (the same steps as the menus and the order slip)
+    var box = $('qpPages'), pages = [].slice.call(box.querySelectorAll('.ppage'));
     var pz = box.style.getPropertyValue('--pz');
     box.style.setProperty('--pz', 1);
-    pdfLib().then(function (L) {
+    return pdfLib().then(function (L) {
       var opt = { scale: 2, style: { margin: '0', boxShadow: 'none' } };
       return pages.reduce(function (p, el) {
         return p.then(function (out) { return L.domToCanvas(el, opt).then(function (cv) { out.push(jpegOf(cv)); return out; }); });
       }, Promise.resolve([]));
-    }).then(function (imgs) {
-      box.style.setProperty('--pz', pz);
-      var blob = pdfOf(imgs), file;
-      try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = blob; file.name = name; }
-      var pics = imgs.map(function (im, i) { return new File([im.bytes], base + (imgs.length > 1 ? ' – עמוד ' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }); });
-      pdfPop('ready', '📄 ' + base, file, pics);
-      if (Q.status === 'טיוטה') {   // the PDF is made to be sent: a draft becomes 'נשלחה' (it can be changed back)
-        call('setQuoteStatus', S.token, Q.no, 'נשלחה').then(function (n) {
-          qPut(n); if (S.qp && S.qp.no === n.no) S.qp.status = n.status;
-          if (S.qd && S.qd.no === n.no) { S.qd.status = n.status; qDrawHead(); }
-          if (S.view === 'viewQuote') qDrawList();
-        }).catch(function () {});
-      }
+    }).then(function (imgs) { box.style.setProperty('--pz', pz); return imgs; },
+      function (err) { box.style.setProperty('--pz', pz); throw err; });
+  }
+  function qFiles(Q, imgs) {
+    var base = qBase(Q), name = base + '.pdf', blob = pdfOf(imgs), file;
+    try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = blob; file.name = name; }
+    var pics = imgs.map(function (im, i) { return new File([im.bytes], base + (imgs.length > 1 ? ' – עמוד ' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }); });
+    return { base: base, file: file, pics: pics };
+  }
+  function qMarkSent(Q) {   // made to be sent: a draft becomes 'נשלחה' (it can be changed back)
+    if (Q.status !== 'טיוטה') return;
+    call('setQuoteStatus', S.token, Q.no, 'נשלחה').then(function (n) {
+      qPut(n); if (S.qp && S.qp.no === n.no) S.qp.status = n.status;
+      if (S.qd && S.qd.no === n.no) { S.qd.status = n.status; qDrawHead(); }
+      if (S.view === 'viewQuote') qDrawList();
+    }).catch(function () {});
+  }
+  function qBusyPop() { return $('pdfPop') && $('pdfPop').classList.contains('busy'); }
+  function qPdf() {   // PDF: then the pop-up – send, download or print
+    var Q = S.qp;
+    if (!Q || !$('qpPages').querySelector('.ppage') || qBusyPop()) return;
+    pdfPop('busy', 'מכין PDF…');
+    qCapture().then(function (imgs) {
+      var F = qFiles(Q, imgs);
+      pdfPop('ready', '📄 ' + F.base, F.file, F.pics);
+      qMarkSent(Q);
     }, function (err) {
-      box.style.setProperty('--pz', pz);
       console.log('quote pdf: ' + (err && err.message || err));
       pdfPop('fail', 'לא הצלחתי להכין PDF במכשיר הזה');
     });
   }
+  // 29.12 – Yoel: send the quote itself as a picture (JPEG) on WhatsApp, like the menus. When the picture is ready fast
+  // enough the phone's share menu opens straight away; otherwise one tap on 'שליחה' in the pop-up (the phone needs a fresh tap).
+  function qImg() {
+    var Q = S.qp;
+    if (!Q || !$('qpPages').querySelector('.ppage') || qBusyPop()) return;
+    var t0 = Date.now();
+    pdfPop('busy', 'מכין תמונה…');
+    qCapture().then(function (imgs) {
+      var F = qFiles(Q, imgs), title = F.base;
+      qMarkSent(Q);
+      var pop = function () { pdfPop('ready', '🖼 ' + title, F.file, F.pics); };
+      if (APP && navigator.share && navigator.canShare && Date.now() - t0 < 4000) {
+        var ok = false; try { ok = navigator.canShare({ files: F.pics }); } catch (e) { ok = false; }
+        if (ok) {
+          $('pdfPop').classList.add('hidden'); $('pdfPop').classList.remove('busy');
+          navigator.share({ files: F.pics, title: title }).catch(function (e) { if (!e || e.name !== 'AbortError') pop(); });
+          return;
+        }
+      }
+      pop();
+    }, function (err) {
+      console.log('quote img: ' + (err && err.message || err));
+      pdfPop('fail', 'לא הצלחתי להכין תמונה במכשיר הזה');
+    });
+  }
+  function qPrint() { if (!S.qp || !$('qpPages').querySelector('.ppage')) return; window.print(); }
 
   // ---- settings (manager): disposables per person, validity days ----
   function qDrawSet() {
@@ -4854,7 +4894,7 @@ window.KARVE_APP = true;
         S.qp.brand = v; store('karve_qbrand', v); qDrawBrand(); qLayout();
         if (S.qd && S.qd.no === S.qp.no) { S.qd.brand = v; qSave(true).then(function (Q) { if (S.qp && S.qp.no === Q.no) S.qp.brand = Q.brand; }).catch(function () {}); }
       };
-      $('qpPdf').onclick = qPdf;
+      $('qpPdf').onclick = qPdf; $('qpImg').onclick = qImg; $('qpPrint').onclick = qPrint;
       window.addEventListener('resize', function () { if (!$('quotePrev').classList.contains('hidden')) qFitPrev(); });
     },
     reset: function () { S.qList = null; S.qd = null; S.qp = null; S.qCat = null; S.qCfg = null; S.qQ = ''; S.qFilter = 'all'; document.body.classList.remove('qmode'); }
