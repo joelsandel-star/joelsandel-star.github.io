@@ -920,6 +920,13 @@ nav.bottom{display:none}
 .qinner>.qlook{max-width:760px;margin:4px auto 0;display:flex;align-items:center;gap:10px}
 .qlook>.muted{flex:0 0 auto;font-weight:700}
 .qlook .chips{margin:0}
+.qlbox .qlsz{margin:-8px 0 10px}
+.qlbox .qlq{display:flex;justify-content:center;margin:4px 0 10px}
+.qlbox .qlpr{margin:0 0 8px;text-align:right}
+div.qlpr.muted{text-align:center}
+.qlbox .qltot{font-weight:800;margin:6px 0 14px;min-height:1.2em}
+#qpPages .qtbl tr[data-qk]{cursor:pointer}
+#qpPages .qtbl tr[data-qk]:active td{background:#efe7d3}
 .qpbar .pbtns .primary.alt{background:var(--paper);color:var(--green);border:2px solid var(--green)}
 
 /* the quote page (A4) – the order slip's head and boxes, then a priced table */
@@ -4588,10 +4595,10 @@ window.KARVE_APP = true;
   function qRowsOf(Q) {
     var rows = sortItems(Q.items).map(function (x) {
       var has = x.price !== '' && x.price != null;
-      return '<tr><td class="nm">' + bidi(x.he) + '</td><td class="sz">' + qSize(x.size) + '</td><td class="c"><span class="num">' + qtxt(x.qty) + '</span></td>' +
+      return '<tr data-qk="' + esc(keyOf(x)) + '"><td class="nm">' + bidi(x.he) + '</td><td class="sz">' + qSize(x.size) + '</td><td class="c"><span class="num">' + qtxt(x.qty) + '</span></td>' +
         '<td class="m">' + (has ? bidi(money(x.price)) : '') + '</td><td class="m"><b>' + (has ? bidi(money(qr2(x.price * x.qty))) : '—') + '</b></td></tr>';
     });
-    if (Q.disp && Q.disp.on && Q.people > 0 && Q.disp.price !== '') rows.push('<tr class="dsp"><td class="nm">חד פעמי</td><td class="sz">לאדם</td><td class="c"><span class="num">' + Q.people + '</span></td>' +
+    if (Q.disp && Q.disp.on && Q.people > 0 && Q.disp.price !== '') rows.push('<tr class="dsp" data-qk="disp"><td class="nm">חד פעמי</td><td class="sz">לאדם</td><td class="c"><span class="num">' + Q.people + '</span></td>' +
       '<td class="m">' + bidi(money(Q.disp.price)) + '</td><td class="m"><b>' + bidi(money(qr2(Q.disp.price * Q.people))) + '</b></td></tr>');
     return rows;
   }
@@ -4658,7 +4665,7 @@ window.KARVE_APP = true;
     box.style.setProperty('--pz', 1);
     box.innerHTML = pages.map(function (p, n) { return qPageHtml(Q, p.rows, p.tail ? tail : '', n, pages.length, f); }).join('');
     slipFit(box); qFitCells(box);
-    $('qpNote').textContent = pages.length > 1 ? pages.length + ' עמודים' : 'עמוד אחד';
+    $('qpNote').textContent = (pages.length > 1 ? pages.length + ' עמודים' : 'עמוד אחד') + ' · לחיצה על שורה לעריכה';
     qFitPrev();
   }
   function qFitCells(root) {   // a dish name stays on one line (like the menus and the slip): a long one gets smaller
@@ -4694,6 +4701,102 @@ window.KARVE_APP = true;
       if (Q.sums && Q.sums.missing && !confirm('יש ' + lines(Q.sums.missing) + ' בלי מחיר. להמשיך?')) return;
       qPreview(Q);
     }).catch(function () {});
+  }
+  // 29.12 – Yoel: tap an item on the quote page to change it right there (amount, remove; the price of an item not in the list).
+  // The change is saved into the quote and the page is drawn again. A dish keeps the price it was saved with.
+  function qLineBox() {
+    var pop = $('qlPop');
+    if (!pop) {
+      pop = document.createElement('div'); pop.id = 'qlPop'; pop.className = 'pdfpop qlpop hidden';
+      pop.innerHTML = '<div class="pdfbox qlbox" role="dialog" aria-modal="true"><button class="pdfx ghost" aria-label="סגירה">✕</button><div class="qlin"></div></div>';
+      document.body.appendChild(pop);
+      pop.onclick = function (e) {
+        if (pop.classList.contains('busy')) return;
+        if (e.target === pop || e.target.closest('.pdfx')) { pop.classList.add('hidden'); S.ql = null; return; }
+        var L = S.ql; if (!L) return;
+        var d = e.target.closest('.qty button');
+        if (d) { L.qty = Math.max(0, Math.min(999, qr2(L.qty + Number(d.getAttribute('data-d'))))); qLineDraw(); return; }
+        if (e.target.closest('.qty .num')) {
+          var t = prompt('כמות', qtxt(L.qty)); if (t == null) return;
+          var v = Number(String(t).replace(',', '.'));
+          if (!(v >= 0) || v > 999) return toast('כמות לא תקינה', true);
+          L.qty = qr2(v); qLineDraw(); return;
+        }
+        var a = e.target.closest('[data-a]'); if (!a) return;
+        if (a.getAttribute('data-a') === 'del') return qLineDel();
+        if (a.getAttribute('data-a') === 'save') return qLineSave();
+      };
+    }
+    return pop;
+  }
+  function qLineDraw() {
+    var L = S.ql, pop = $('qlPop'); if (!L || !pop) return;
+    var has = L.price !== '' && L.price != null;
+    var inner = pop.querySelector('.qlin'), first = !inner.firstChild;
+    if (first) inner.innerHTML = '<b class="pdfmsg">' + bidi(L.he) + '</b>' + (L.size ? '<div class="muted qlsz">' + qSize(L.size) + '</div>' : '') +
+      '<div class="qlq"><span class="qty"><button data-d="-1" aria-label="פחות">−</button><b class="num"></b><button data-d="1" aria-label="עוד">+</button></span></div>' +
+      (L.custom ? '<div class="form qlpr"><label>מחיר ליחידה ₪<input id="qlPrice" inputmode="decimal" dir="ltr" autocomplete="off" value="' + esc(has ? String(L.price) : '') + '"></label></div>' : '<div class="muted qlpr">' + (has ? 'מחיר ליחידה ' + bidi(money(L.price)) : 'אין מחיר ברשימה') + '</div>') +
+      '<div class="qltot"></div><div class="pdfbtns"><button class="primary" data-a="save">עדכון</button><button class="chip" data-a="del">🗑 הסרה</button></div>';
+    inner.querySelector('.qty .num').textContent = qtxt(L.qty);
+    inner.querySelector('.qltot').innerHTML = L.qty > 0 ? (has ? 'סה״כ ' + bidi(money(qr2(L.price * L.qty))) : '') : 'כמות 0 = הסרה מההצעה';
+    if (first && L.custom) inner.querySelector('#qlPrice').oninput = function () { var v = qMoneyIn(this.value); if (v !== null) { L.price = v; qLineDraw(); } };
+  }
+  function qCanEdit() {
+    var D = S.qd, Q = S.qp;
+    if (!Q) return false;
+    if (!D || D.no !== Q.no) { toast('פתחו את ההצעה מהרשימה כדי לערוך', true); return false; }
+    if (qBusyPop() || (S.ql && $('qlPop') && $('qlPop').classList.contains('busy'))) return false;
+    return true;
+  }
+  function qLinePop(key) {
+    if (!qCanEdit()) return;
+    var D = S.qd;
+    if (key === 'disp') {   // the disposables line: the number of guests
+      var t = prompt('כמה סועדים?', String(D.people || '')); if (t == null) return;
+      var n = Math.round(Number(String(t).replace(/[^\d]/g, '')));
+      if (!(n > 0) || n > 9999) return toast('מספר סועדים לא תקין', true);
+      if (n === D.people) return;
+      var was = D.people; D.people = n;
+      return qApply(function () { D.people = was; });
+    }
+    var it = D.items.filter(function (x) { return keyOf(x) === key; })[0]; if (!it) return;
+    S.ql = { key: key, he: it.he, size: it.size, qty: it.qty, price: it.price, custom: it.code === '*' };
+    var pop = qLineBox(); pop.querySelector('.qlin').innerHTML = '';
+    pop.classList.remove('hidden', 'busy');
+    qLineDraw();
+  }
+  function qLineDone() { var pop = $('qlPop'); if (pop) { pop.classList.add('hidden'); pop.classList.remove('busy'); } S.ql = null; }
+  function qLineDel() {
+    var L = S.ql, D = S.qd; if (!L || !D) return;
+    if (D.items.length < 2) return toast('זה הפריט היחיד בהצעה – אי אפשר להסיר אותו', true);
+    if (!confirm('להסיר את ' + L.he + ' מההצעה?')) return;
+    var i = -1; D.items.forEach(function (x, j) { if (keyOf(x) === L.key) i = j; });
+    if (i < 0) return qLineDone();
+    var gone = D.items.splice(i, 1)[0];
+    qApply(function () { D.items.splice(i, 0, gone); });
+  }
+  function qLineSave() {
+    var L = S.ql, D = S.qd; if (!L || !D) return;
+    if (L.custom) { var v = qMoneyIn($('qlPrice').value); if (v === null) return toast('מחיר לא תקין', true); L.price = v; }
+    var it = D.items.filter(function (x) { return keyOf(x) === L.key; })[0]; if (!it) return qLineDone();
+    if (!(L.qty > 0)) return qLineDel();
+    if (L.qty === it.qty && (!L.custom || L.price === it.price)) return qLineDone();
+    var was = { qty: it.qty, price: it.price };
+    it.qty = L.qty; if (L.custom) it.price = L.price;
+    qApply(function () { it.qty = was.qty; it.price = was.price; });
+  }
+  function qApply(undo) {   // save the quote with the change, then draw the page again
+    var pop = $('qlPop'); if (pop && !pop.classList.contains('hidden')) { pop.classList.add('busy'); var b = pop.querySelector('[data-a="save"]'); if (b) b.textContent = 'שומר…'; }
+    qBtns(false);
+    qSave(true).then(function (Q) {
+      qLineDone();
+      if (S.qp && S.qp.no === Q.no) { var br = S.qp.brand; S.qp = Q; if (br) S.qp.brand = Q.brand || br; qLayout(); }
+      qBtns(true); toast('עודכן ✓');
+    }, function () {
+      if (undo) undo();
+      qDrawBasket(); qDrawEdit();
+      qLineDone(); qBtns(true);
+    });
   }
   function qBtns(on) { ['qpImg', 'qpPrint', 'qpPdf'].forEach(function (id) { if ($(id)) $(id).disabled = !on; }); }
   function qBase(Q) { return ('הצעת מחיר ' + Q.no + ' – ' + Q.name).replace(/[\\/:*?"<>|]/g, ''); }
@@ -4895,9 +4998,10 @@ window.KARVE_APP = true;
         if (S.qd && S.qd.no === S.qp.no) { S.qd.brand = v; qSave(true).then(function (Q) { if (S.qp && S.qp.no === Q.no) S.qp.brand = Q.brand; }).catch(function () {}); }
       };
       $('qpPdf').onclick = qPdf; $('qpImg').onclick = qImg; $('qpPrint').onclick = qPrint;
+      $('qpPages').onclick = function (e) { var tr = e.target.closest('tr[data-qk]'); if (tr) qLinePop(tr.getAttribute('data-qk')); };
       window.addEventListener('resize', function () { if (!$('quotePrev').classList.contains('hidden')) qFitPrev(); });
     },
-    reset: function () { S.qList = null; S.qd = null; S.qp = null; S.qCat = null; S.qCfg = null; S.qQ = ''; S.qFilter = 'all'; document.body.classList.remove('qmode'); }
+    reset: function () { S.ql = null; if ($('qlPop')) $('qlPop').classList.add('hidden'); S.qList = null; S.qd = null; S.qp = null; S.qCat = null; S.qCfg = null; S.qQ = ''; S.qFilter = 'all'; document.body.classList.remove('qmode'); }
   });
   /* — module: shelf — */
   // ---------- 27.12 ספירת מדף (the salads shelf count) ----------
