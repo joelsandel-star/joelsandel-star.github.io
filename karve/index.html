@@ -2439,13 +2439,22 @@ window.KARVE_APP = true;
       // page on karvedeli.com that opens the share menu (Yoel: send the menu itself – a picture – never a link)
       if (pics && pics.length) add('📤 שליחה (תמונה)', phone ? 'primary' : 'chip', function () { sendShare(pics, msg.replace(/^📄 /, '')); });
       add('⬇ הורדה', phone ? 'chip' : 'primary', function () { savePdf(file, window); });
-      if (!phone || APP) add('🖨 הדפסה', 'chip', function () { pop.classList.add('hidden'); window.print(); });   // computer, and the phone app
+      if (!phone || APP) add('🖨 הדפסה', 'chip', function () { pop.classList.add('hidden'); printNow(); });   // computer, and the phone app
     } else if (state === 'tab') {
       add('📤 שליחה', 'primary', function () { shareTab(file); });
       add('⬇ הורדה', 'chip', function () { savePdf(file, window); });
     } else if (state === 'fail') {
-      add('🖨 הדפסה רגילה', 'primary', function () { pop.classList.add('hidden'); window.print(); });
+      add('🖨 הדפסה רגילה', 'primary', function () { pop.classList.add('hidden'); printNow(); });
     }
+  }
+  // 31.12 – the print window names a saved PDF after the page title: for an order, its number (S.printTitle), then back
+  function printNow() {
+    var t = S.printTitle, old = document.title;
+    if (!t) { window.print(); return; }
+    var back = function () { document.title = old; window.removeEventListener('afterprint', back); };
+    document.title = t; window.addEventListener('afterprint', back);
+    window.print();
+    setTimeout(back, 60000);
   }
   function savePdf(file, w) {
     var a = w.document.createElement('a'), url = w.URL.createObjectURL(file);
@@ -2912,7 +2921,7 @@ window.KARVE_APP = true;
       return '<button class="chip' + (m === S.slip.menu ? ' on' : '') + '" data-sm="' + esc(m) + '">' + esc(m === 'הכול' ? 'כל הפריטים' : m) + '</button>';
     }).join('');
   }
-  function closeSlip() { S.slipSeq = (S.slipSeq || 0) + 1; $('slipSheet').classList.add('hidden'); document.body.classList.remove('slipmode'); $('slPages').innerHTML = ''; }
+  function closeSlip() { S.printTitle = ''; S.slipSeq = (S.slipSeq || 0) + 1; $('slipSheet').classList.add('hidden'); document.body.classList.remove('slipmode'); $('slPages').innerHTML = ''; }
   function slipTitle() { var o = S.slip.o; return o ? 'הזמנה ' + o.no + ' – ' + o.name : 'דף ליקוט – ' + (S.slip.menu === 'הכול' ? 'כל הפריטים' : 'תפריט ' + S.slip.menu); }
   function slipRows() {
     var o = S.slip.o;
@@ -3004,7 +3013,9 @@ window.KARVE_APP = true;
   function slipPdf() {   // the same PDF / picture steps as the menus
     var box = $('slPages'), pages = [].slice.call(box.querySelectorAll('.ppage'));
     if (!pages.length || ($('pdfPop') && $('pdfPop').classList.contains('busy'))) return;
-    var name = slipTitle().replace(/[\\/:*?"<>|]/g, '') + '.pdf', base = name.replace(/\.pdf$/, '');
+    // 31.12 – Yoel: a customer order's file is named by its order number (1004.pdf); the blank pulling sheet keeps its title
+    var o = S.slip.o, base = o ? String(o.no) : slipTitle().replace(/[\\/:*?"<>|]/g, ''), name = base + '.pdf';
+    S.printTitle = base;   // a PDF saved from the print window gets the same name
     pdfPop('busy', 'מכין PDF…');
     var pz = box.style.getPropertyValue('--pz');
     box.style.setProperty('--pz', 1);
@@ -3018,7 +3029,7 @@ window.KARVE_APP = true;
       var blob = pdfOf(imgs), file;
       try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = blob; file.name = name; }
       var pics = imgs.map(function (im, i) { return new File([im.bytes], base + (imgs.length > 1 ? ' – עמוד ' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }); });
-      pdfPop('ready', '📄 ' + base, file, pics);
+      pdfPop('ready', '📄 ' + slipTitle(), file, pics);   // the pop-up and WhatsApp caption say 'הזמנה 1004 – name'; the files are 1004
     }, function (err) {
       box.style.setProperty('--pz', pz);
       console.log('slip pdf: ' + (err && err.message || err));
