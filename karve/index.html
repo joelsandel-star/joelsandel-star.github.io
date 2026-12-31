@@ -2715,11 +2715,26 @@ window.KARVE_APP = true;
   function sizeById(id) { return S.data.sizes.filter(function (x) { return x.id === id; })[0]; }
   function info(it) {
     var s = it.id ? sizeById(it.id) : null, d = dish(it.code);
+    if (s && d && it.price === undefined && s.dish !== d.code) s = orderSizes(d).filter(function (z) { return z.id === s.id; })[0] || s;   // a box at the side's own rate
     return { he: d ? d.he : (it.he || it.code), size: s ? s.he : (it.size || ''), price: it.price !== undefined ? it.price : (s ? s.price : '') };
+  }
+  // 31.12 – Yoel: a side with its own price for a box S (broccoli ₪24, home fries ₪15) gets the shared box sizes at its own rate:
+  // each box × (its S ÷ the regular S), as the printed menu shows them. The server charges the same (boxRate_ in orderLines_).
+  function boxRate(d, szOf, hasShared) {
+    if (!d || !d.shared || !hasShared) return 0;
+    var own = szOf(d.code).filter(function (s) { return /^קופסה\s*S(\s|–|$)/.test(s.he || '') && typeof s.price === 'number'; })[0];
+    var base = szOf(d.shared).filter(function (s) { return typeof s.price === 'number' && s.price > 0; })[0];
+    return own && base ? own.price / base.price : 0;
+  }
+  function boxSizes(d, szOf, hasShared) {
+    var r = boxRate(d, szOf, hasShared), sh = hasShared ? szOf(d.shared) : [];
+    if (!r) return szOf(d.code).concat(sh);
+    var boxes = sh.map(function (s) { var c = {}; for (var k in s) c[k] = s[k]; if (typeof s.price === 'number') c.price = Math.round(s.price * r * 100) / 100; return c; });
+    return boxes.concat(szOf(d.code).filter(function (s) { return !/^קופסה\s*S(\s|–|$)/.test(s.he || ''); }));   // its own S is the first box; a 9x13 tray stays
   }
   // a side has no sizes of its own: its price is the shared box (S / M / L / XL) – offer those sizes with the side,
   // and never offer the box-price row itself as something to order
-  function orderSizes(d) { var sh = d.shared && dish(d.shared) ? sizesOf(d.shared) : []; return sizesOf(d.code).concat(sh); }
+  function orderSizes(d) { return boxSizes(d, sizesOf, !!(d.shared && dish(d.shared))); }
   function priceRows() { var o = {}; S.data.dishes.forEach(function (d) { if (d.shared) o[d.shared] = true; }); return o; }
   function newOrder(src) {
     var D = src ? { no: src.no, name: src.name, phone: src.phone, type: src.type, address: src.address, date: src.date, time: src.time,
@@ -4279,7 +4294,7 @@ window.KARVE_APP = true;
   function qSizes(code) { return qCat().sizes.filter(function (s) { return s.dish === code; }); }
   function qSizeById(id) { return qCat().sizes.filter(function (s) { return s.id === id; })[0]; }
   function qDish(code) { return qCat().dishes.filter(function (d) { return d.code === code; })[0]; }
-  function qOrderSizes(d) { var sh = d.shared && qDish(d.shared) ? qSizes(d.shared) : []; return qSizes(d.code).concat(sh); }   // like orderSizes()
+  function qOrderSizes(d) { return boxSizes(d, qSizes, !!(d.shared && qDish(d.shared))); }   // like orderSizes() – a box side at its own rate (31.12)
   function qPriceRows() { var o = {}; qCat().dishes.forEach(function (d) { if (d.shared) o[d.shared] = true; }); return o; }
   function qIsDisp(d) { return /^חד[\s\-־]?פעמי/.test((d && d.he) || ''); }
   function qListDisp() {   // 'חד פעמי' in the price list, when it has a price
@@ -4386,6 +4401,7 @@ window.KARVE_APP = true;
   function qDirty() { return !!S.qd && JSON.stringify(qOut()) !== S.qd.orig; }
   function qInfo(it) {
     var s = it.id ? qSizeById(it.id) : null, d = qDish(it.code), kept = it.price !== undefined;
+    if (s && d && !kept && s.dish !== d.code) s = qOrderSizes(d).filter(function (z) { return z.id === s.id; })[0] || s;   // a box at the side's own rate
     return { he: it.he || (d ? d.he : it.code), size: kept ? it.size || '' : s ? s.he : '', price: kept ? it.price : s ? s.price : '' };
   }
   function qSums() {   // the same sums as the sheet (quoteSums_)
